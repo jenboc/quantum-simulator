@@ -62,6 +62,7 @@ library
     exposed-modules:  Quantum
                       Quantum.VectorSpace
                       Quantum.StateVector
+                      Quantum.LinearOperator
 
     -- Modules included in this library but not exported.
     -- other-modules:
@@ -89,6 +90,7 @@ test-suite quantum-simulator-test
     other-modules: TestUtils.Generators
                    TestUtils.ApproxEq
                    StateVectorSpec
+                   LinearOperatorSpec
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:

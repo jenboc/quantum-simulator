@@ -1,4 +1,4 @@
-module StateVectorSpec where
+module StateVectorSpec (tests) where
 
 import Data.Complex
 import Quantum.StateVector

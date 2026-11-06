@@ -3,6 +3,7 @@
 module TestUtils.Generators where
 
 import Quantum.StateVector
+import Quantum.LinearOperator
 import Test.QuickCheck
 import Data.Complex
 
@@ -17,3 +18,9 @@ instance Arbitrary StateVector where
         a <- genComplex
         b <- genComplex
         return $ StateVector (a, b)
+
+instance Arbitrary LinearOperator where
+    arbitrary = do
+        a <- arbitrary
+        b <- arbitrary
+        return $ LinearOperator (a, b)
