@@ -63,6 +63,7 @@ library
                       Quantum.VectorSpace
                       Quantum.StateVector
                       Quantum.LinearOperator
+                      Quantum.Circuit
 
     -- Modules included in this library but not exported.
     -- other-modules:
@@ -92,6 +93,7 @@ test-suite quantum-simulator-test
                    VectorSpaceSpec
                    StateVectorSpec
                    LinearOperatorSpec
+                   CircuitSpec
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:

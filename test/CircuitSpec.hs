@@ -1,0 +1,97 @@
+module CircuitSpec (tests) where
+
+import Data.Complex
+import GHC.Float
+import Test.QuickCheck
+
+import Quantum.Circuit
+import Quantum.LinearOperator
+import Quantum.StateVector
+import TestUtils.Generators ()
+import TestUtils.ApproxEq
+
+tests :: [(String, Property)]
+tests =
+    [
+        ("Pauli X Correctness", property prop_pauliXCorrectness),
+        ("Pauli Y Correctness", property prop_pauliYCorrectness),
+        ("Pauli Z Correctness", property prop_pauliZCorrectness),
+        ("Hadamard Correctness", property prop_hadamardCorrectness),
+        ("Composition Correctness", property prop_compositionCorrectness),
+        ("Composition Identity", property prop_compositionIdentity),
+        ("Composition Order", property prop_compositionOrder)
+    ]
+
+e1 :: StateVector
+e1 = StateVector (1, 0)
+
+e2 :: StateVector
+e2 = StateVector (0, 1)
+
+root2inv :: Complex Double
+root2inv = (1 / (sqrtDouble 2)) :+ 0
+
+prop_pauliXCorrectness :: Bool
+prop_pauliXCorrectness = e1Correct && e2Correct
+    where
+        e1Correct = approxStateVectorEq
+            (runCircuit pauliX e1)
+            (StateVector (0, 1))
+        e2Correct = approxStateVectorEq
+            (runCircuit pauliX e2)
+            (StateVector (1, 0))
+
+prop_pauliYCorrectness :: Bool
+prop_pauliYCorrectness = e1Correct && e2Correct
+    where
+        e1Correct = approxStateVectorEq
+            (runCircuit pauliY e1)
+            (StateVector (0, 0 :+ 1))
+        e2Correct = approxStateVectorEq
+            (runCircuit pauliY e2)
+            (StateVector (0 :+ (-1), 0))
+
+prop_pauliZCorrectness :: Bool
+prop_pauliZCorrectness = e1Correct && e2Correct
+    where
+        e1Correct = approxStateVectorEq
+            (runCircuit pauliZ e1)
+            (StateVector (1, 0))
+        e2Correct = approxStateVectorEq
+            (runCircuit pauliZ e2)
+            (StateVector (0, -1))
+
+prop_hadamardCorrectness :: Bool
+prop_hadamardCorrectness = e1Correct && e2Correct
+    where
+        e1Correct = approxStateVectorEq
+            (runCircuit hadamard e1)
+            (scaleVector root2inv (StateVector (1, 1)))
+        e2Correct = approxStateVectorEq
+            (runCircuit hadamard e2)
+            (scaleVector root2inv (StateVector (1, -1)))
+
+-- Remember: circuit composition is left to right NOT right to left
+prop_compositionCorrectness :: Bool
+prop_compositionCorrectness =
+    approxLinearOperatorEq
+        (pauliX >>> hadamard)
+        (
+            scaleVector root2inv $ LinearOperator
+            (
+                StateVector (1, -1),
+                StateVector (1, 1)
+            )
+        )
+
+prop_compositionIdentity :: Circuit -> Bool
+prop_compositionIdentity c = idFirst && idSecond
+    where
+        idFirst = approxLinearOperatorEq (idOperator >>> c) c
+        idSecond = approxLinearOperatorEq (c >>> idOperator) c
+
+prop_compositionOrder :: Circuit -> Circuit -> Bool
+prop_compositionOrder a b =
+    approxLinearOperatorEq
+        (a >>> b)
+        (composeLinearOperators b a)

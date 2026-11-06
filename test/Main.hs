@@ -3,9 +3,15 @@ module Main (main) where
 import Test.QuickCheck
 import qualified StateVectorSpec as SV
 import qualified LinearOperatorSpec as LO
+import qualified CircuitSpec as C
 
 allTests :: [(String, [(String, Property)])]
-allTests = [("State Vector", SV.tests), ("Linear Operator", LO.tests)]
+allTests = 
+    [
+        ("State Vector", SV.tests),
+        ("Linear Operator", LO.tests),
+        ("Circuit", C.tests)
+    ]
 
 main :: IO ()
 main = mapM_ runSuite allTests
