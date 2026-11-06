@@ -19,7 +19,10 @@ tests =
         ("Hadamard Correctness", property prop_hadamardCorrectness),
         ("Composition Correctness", property prop_compositionCorrectness),
         ("Composition Identity", property prop_compositionIdentity),
-        ("Composition Order", property prop_compositionOrder)
+        ("Composition Order", property prop_compositionOrder),
+        ("HXH = Z", property prop_hadamardSandwich),
+        ("HH = I", property prop_hadamardSquared),
+        ("XYZ = iI", property prop_pauliProduct)
     ]
 
 e1 :: StateVector
@@ -95,3 +98,21 @@ prop_compositionOrder a b =
     approxLinearOperatorEq
         (a >>> b)
         (composeLinearOperators b a)
+
+prop_hadamardSandwich :: Bool
+prop_hadamardSandwich =
+    approxLinearOperatorEq
+        (hadamard >>> pauliX >>> hadamard)
+        pauliZ
+
+prop_hadamardSquared :: Bool
+prop_hadamardSquared =
+    approxLinearOperatorEq
+        (hadamard >>> hadamard)
+        idOperator
+
+prop_pauliProduct :: Bool
+prop_pauliProduct =
+    approxLinearOperatorEq
+        (pauliZ >>> pauliY >>> pauliX)
+        (scaleVector (0 :+ 1) idOperator)
