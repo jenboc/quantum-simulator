@@ -7,6 +7,7 @@ import Quantum.LinearOperator
 import Quantum.StateVector
 import TestUtils.Generators ()
 import TestUtils.ApproxEq
+import VectorSpaceSpec (vectorSpaceLaws)
 
 tests :: [(String, Property)]
 tests =
@@ -18,7 +19,7 @@ tests =
         ("composition associativity", property prop_compositionAssociativity),
         ("composition identity", property prop_compositionIdentity),
         ("composition/application compatibility", property prop_compositionApplication)
-    ]
+    ] ++ vectorSpaceLaws approxLinearOperatorEq
 
 operatorA :: LinearOperator
 operatorA = LinearOperator
