@@ -1,47 +1,64 @@
-module Quantum.Circuit where
+module Quantum.Circuit 
+    (
+        Circuit,
+        mkCircuit,
+        (>>>),
+        runCircuit,
+        pauliX,
+        pauliY,
+        pauliZ,
+        hadamard
+    ) where
 
-import Data.Complex
 import GHC.Float
-import Quantum.LinearOperator
+import GHC.TypeNats
+import Data.Complex
+import Data.Maybe (fromJust)
+
+import Quantum.VectorSpace
 import Quantum.StateVector
+import Quantum.LinearOperator
 
 -- Circuits and Linear Operators are one and the same
 type Circuit = LinearOperator
 
+mkCircuit :: forall n. KnownNat n => [StateVector n] -> Maybe (Circuit n)
+mkCircuit = mkLinearOperator
+
 -- Except we usually compose circuits left to right rather than right to left
-(>>>) :: Circuit -> Circuit -> Circuit
+(>>>) :: KnownNat n => Circuit n -> Circuit n -> Circuit n
 (>>>) = flip composeLinearOperators
 infixl 5 >>>
 
 -- Thus running a circuit is precisely the same as evaluating an operator
-runCircuit :: Circuit -> StateVector -> StateVector
+runCircuit :: KnownNat n => Circuit n -> StateVector n -> StateVector n
 runCircuit = applyLinearOperator
 
 -- Some common gates
-pauliX :: Circuit
-pauliX = LinearOperator
-    (
-        StateVector (0, 1),
-        StateVector (1, 0)
-    )
+pauliX :: Circuit 1
+pauliX = fromJust $ mkLinearOperator
+    [
+        fromJust $ mkStateVector [0, 1],
+        fromJust $ mkStateVector [1, 0]
+    ]
 
-pauliY :: Circuit
-pauliY = LinearOperator
-    (
-        StateVector (0, 0 :+ 1),
-        StateVector (0 :+ (-1), 0)
-    )
+pauliY :: Circuit 1
+pauliY = fromJust $ mkLinearOperator
+    [
+        fromJust $ mkStateVector [0, 0 :+ 1],
+        fromJust $ mkStateVector [0 :+ (-1), 0]
+    ]
 
-pauliZ :: Circuit
-pauliZ = LinearOperator
-    (
-        StateVector (1, 0),
-        StateVector (0, -1)
-    )
+pauliZ :: Circuit 1
+pauliZ = fromJust $ mkLinearOperator
+    [
+        fromJust $ mkStateVector [1, 0],
+        fromJust $ mkStateVector [0, -1]
+    ]
 
-hadamard :: Circuit
-hadamard = scaleVector (1 / (sqrtDouble 2) :+ 0) $ LinearOperator
-    (
-        StateVector (1, 1),
-        StateVector (1, -1)
-    )
+hadamard :: Circuit 1
+hadamard = scaleVector (1 / (sqrtDouble 2) :+ 0) $ fromJust $ mkLinearOperator
+    [
+        fromJust $ mkStateVector [1, 1],
+        fromJust $ mkStateVector [1, -1]
+    ]

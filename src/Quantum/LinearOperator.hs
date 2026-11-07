@@ -1,36 +1,58 @@
-module Quantum.LinearOperator where
+module Quantum.LinearOperator
+    (
+        LinearOperator,
+        mkLinearOperator,
+        linOpBasisImage,
+        applyLinearOperator,
+        composeLinearOperators,
+        idOperator
+    ) where
 
+import GHC.TypeNats
 import Data.Complex
+import Data.Maybe (fromJust)
+import Data.Proxy
+
+import Quantum.VectorSpace
 import Quantum.StateVector
 
 -- We define a linear operator based upon the images of the basis vectors
 -- LinearOperator (image of e1, image of e2)
-newtype LinearOperator = LinearOperator (StateVector, StateVector)
-    deriving (Show)
+newtype LinearOperator (qubitCount::Nat) = LinearOperator [StateVector qubitCount]
+    deriving (Show, Eq)
+
+mkLinearOperator :: forall n. KnownNat n => [StateVector n] -> Maybe (LinearOperator n)
+mkLinearOperator xs
+    | length xs /= 2^(natVal $ Proxy @n) = Nothing
+    | otherwise = Just $ LinearOperator xs
+
+linOpBasisImage :: LinearOperator n -> [StateVector n]
+linOpBasisImage (LinearOperator xs) = xs
 
 -- Linear operators form a vector space
-instance VectorSpace LinearOperator (Complex Double) where
-    zeroVector = LinearOperator (zeroVector, zeroVector)
-    addVectors (LinearOperator (e1, e2)) (LinearOperator (f1, f2))
-        = LinearOperator (addVectors e1 f1, addVectors e2 f2)
-    scaleVector k (LinearOperator (e1, e2))
-        = LinearOperator (scaleVector k e1, scaleVector k e2)
+instance KnownNat n => VectorSpace (LinearOperator n) (Complex Double) where
+    zeroVector = LinearOperator $ replicate (2^(natVal $ Proxy @n)) zeroVector
+
+    addVectors (LinearOperator x) (LinearOperator y)
+        = LinearOperator $ zipWith addVectors x y
+
+    scaleVector k (LinearOperator x)
+        = LinearOperator $ map (scaleVector k) x
 
 -- Application of a linear operator to a state vector
-applyLinearOperator :: LinearOperator -> StateVector -> StateVector
-applyLinearOperator (LinearOperator (e1, e2)) (StateVector (v1, v2)) =
-    addVectors
-        (scaleVector v1 e1)
-        (scaleVector v2 e2)
+applyLinearOperator :: KnownNat n => LinearOperator n -> StateVector n -> StateVector n
+applyLinearOperator (LinearOperator h) v = let v' = stateComponents v in
+    foldl addVectors zeroVector $ zipWith (scaleVector) v' h
 
 -- Composition of linear operators
-composeLinearOperators :: LinearOperator -> LinearOperator -> LinearOperator
-composeLinearOperators f (LinearOperator (e1, e2)) =
-    LinearOperator
-        (
-            applyLinearOperator f e1,
-            applyLinearOperator f e2
-        )
+composeLinearOperators :: KnownNat n => LinearOperator n -> LinearOperator n -> LinearOperator n
+composeLinearOperators f (LinearOperator g) =
+    LinearOperator $ map (applyLinearOperator f) g
 
-idOperator :: LinearOperator
-idOperator = LinearOperator (StateVector (1, 0), StateVector (0, 1))
+idOperator :: forall n. KnownNat n => LinearOperator n
+idOperator = let n' = natVal $ Proxy @n in
+    LinearOperator
+    [
+        fromJust $ mkStateVector [if i == j then 1 else 0 | j <- [1..n']]
+        | i <- [1..n']
+    ]
