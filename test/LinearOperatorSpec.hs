@@ -2,6 +2,7 @@ module LinearOperatorSpec (tests) where
 
 import Test.QuickCheck
 import Data.Complex
+import Data.Maybe
 
 import TestUtils.Generators ()
 import TestUtils.ApproxEq
@@ -15,6 +16,8 @@ import Quantum.VectorSpace
 tests :: [(String, Property)]
 tests =
     [
+        ("incorrect construction returns nothing", property prop_nothingConstructor),
+        ("correct construction returns just", property prop_justConstructor),
         ("addition correctness", property prop_addCorrectness),
         ("scalar multiplication correctness", property prop_scalarCorrectness),
         ("composition correctness", property prop_compositionCorrectness),
@@ -23,6 +26,20 @@ tests =
         ("composition identity", property prop_compositionIdentity),
         ("composition/application compatibility", property prop_compositionApplication)
     ] ++ vectorSpaceLaws (approxLinearOperatorEq @1)
+
+prop_nothingConstructor :: Bool
+prop_nothingConstructor = isNothing (mkLinearOperator @1 []) 
+    && isNothing (mkLinearOperator @2 [stateVector [1, 1, 1, 1], stateVector [1, 1, 1, 1]])
+
+prop_justConstructor :: Bool
+prop_justConstructor = isJust (mkLinearOperator @1 [stateVector [1, 1], stateVector [1, 1]])
+    && isJust (mkLinearOperator @2
+        [
+            stateVector [1, 1, 1, 1],
+            stateVector [1, 1, 1, 1],
+            stateVector [1, 1, 1, 1],
+            stateVector [1, 1, 1, 1]
+        ])
 
 operatorA :: LinearOperator 1
 operatorA = linearOperator

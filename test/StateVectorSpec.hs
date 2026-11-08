@@ -1,7 +1,8 @@
 module StateVectorSpec (tests) where
 
-import Data.Complex
 import Test.QuickCheck
+import Data.Complex
+import Data.Maybe
 
 import TestUtils.Generators ()
 import TestUtils.ApproxEq
@@ -14,9 +15,19 @@ import Quantum.StateVector
 tests :: [(String, Property)]
 tests = 
     [
+        ("incorrect construction returns nothing", property prop_nothingConstructor),
+        ("correct construction returns just", property prop_justConstructor),
         ("addition correctness", property prop_addCorrectness),
         ("scalar multiplication correctness", property prop_scalarCorrectness)
     ] ++ vectorSpaceLaws (approxStateVectorEq @1)
+
+prop_nothingConstructor :: Bool
+prop_nothingConstructor = isNothing (mkStateVector @1 [])
+    && isNothing (mkStateVector @2 [1, 1])
+
+prop_justConstructor :: Bool
+prop_justConstructor = isJust (mkStateVector @1 [1, 1])
+    && isJust (mkStateVector @2 [1, 1, 1, 1])
 
 prop_addCorrectness :: Bool
 prop_addCorrectness =
