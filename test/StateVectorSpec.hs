@@ -18,7 +18,8 @@ tests =
         ("incorrect construction returns nothing", property prop_nothingConstructor),
         ("correct construction returns just", property prop_justConstructor),
         ("addition correctness", property prop_addCorrectness),
-        ("scalar multiplication correctness", property prop_scalarCorrectness)
+        ("scalar multiplication correctness", property prop_scalarCorrectness),
+        ("basis helper correctness", property prop_basisHelperCorrectness)
     ] ++ vectorSpaceLaws (approxStateVectorEq @1)
 
 prop_nothingConstructor :: Bool
@@ -46,3 +47,18 @@ prop_scalarCorrectness =
         expected = stateVector @1 [(-7) :+ 16, (-9) :+ 38]
     in
         approxStateVectorEq (scaleVector k v) expected 
+
+prop_basisHelperCorrectness :: Bool
+prop_basisHelperCorrectness =
+    let
+        z = stateVector @1 [1, 0]
+        o = stateVector @1 [0, 1]
+    in
+        -- Gives correct |0>, |1> and |01>
+        approxStateVectorEq z (fromJust $ basisVector "0")
+        && approxStateVectorEq o (fromJust $ basisVector "1")
+        && approxStateVectorEq (tensorStates z o) (fromJust $ basisVector "01")
+        -- Invalid bit strings returns nothing
+        && isNothing (basisVector @2 "womp womp")
+        -- Invalid length returns nothing
+        && isNothing (basisVector @1 "01")
