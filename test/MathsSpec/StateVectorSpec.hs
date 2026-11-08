@@ -1,4 +1,4 @@
-module StateVectorSpec (tests) where
+module MathsSpec.StateVectorSpec (tests) where
 
 import Test.QuickCheck
 import Data.Complex
@@ -7,10 +7,10 @@ import Data.Maybe
 import TestUtils.Generators ()
 import TestUtils.ApproxEq
 import TestUtils.Constructors
-import VectorSpaceSpec
+import MathsSpec.VectorSpaceSpec
 
-import Quantum.VectorSpace
-import Quantum.StateVector
+import Maths.VectorSpace
+import Maths.StateVector
 
 tests :: [(String, Property)]
 tests = 

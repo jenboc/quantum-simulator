@@ -2,7 +2,7 @@
 {-# OPTIONS_GHC -fplugin GHC.TypeLits.Normalise
                 -fplugin GHC.TypeLits.KnownNat.Solver #-}
 
-module Quantum.LinearOperator
+module Maths.LinearOperator
     (
         LinearOperator,
         mkLinearOperator,
@@ -19,8 +19,8 @@ import Data.Complex
 import Data.Maybe (fromJust)
 import Data.Proxy
 
-import Quantum.VectorSpace
-import Quantum.StateVector
+import Maths.VectorSpace
+import Maths.StateVector
 
 -- We define a linear operator based upon the images of the basis vectors
 -- LinearOperator (image of e1, image of e2)

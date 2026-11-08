@@ -4,8 +4,7 @@ import Data.Complex
 import Data.Maybe (fromJust)
 import GHC.TypeNats
 
-import Quantum.StateVector
-import Quantum.LinearOperator
+import Maths
 
 stateVector :: KnownNat n => [Complex Double] -> StateVector n
 stateVector = fromJust . mkStateVector

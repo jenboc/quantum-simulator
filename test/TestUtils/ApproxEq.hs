@@ -2,8 +2,7 @@ module TestUtils.ApproxEq where
 
 import Data.Complex
 
-import Quantum.StateVector
-import Quantum.LinearOperator
+import Maths
 
 type ApproxEq a = a -> a -> Bool
 

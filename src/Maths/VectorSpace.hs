@@ -1,7 +1,7 @@
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE FunctionalDependencies #-}
 
-module Quantum.VectorSpace where
+module Maths.VectorSpace where
 
 -- Vector Space V over K
 class VectorSpace v k | v -> k where

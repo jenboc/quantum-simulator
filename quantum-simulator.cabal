@@ -59,10 +59,12 @@ library
     import:           warnings
 
     -- Modules exported by the library.
-    exposed-modules:  Quantum
-                      Quantum.VectorSpace
-                      Quantum.StateVector
-                      Quantum.LinearOperator
+    exposed-modules:  Maths
+                      Maths.VectorSpace
+                      Maths.StateVector
+                      Maths.LinearOperator
+
+                      Quantum
                       Quantum.Circuit
 
     -- Modules included in this library but not exported.
@@ -93,11 +95,11 @@ test-suite quantum-simulator-test
     other-modules: TestUtils.Generators
                    TestUtils.ApproxEq
                    TestUtils.Constructors
-                   VectorSpaceSpec
-                   StateVectorSpec
-                   LinearOperatorSpec
-                   TensorProductSpec
-                   CircuitSpec
+                   MathsSpec.VectorSpaceSpec
+                   MathsSpec.StateVectorSpec
+                   MathsSpec.LinearOperatorSpec
+                   MathsSpec.TensorProductSpec
+                   QuantumSpec.CircuitSpec
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:

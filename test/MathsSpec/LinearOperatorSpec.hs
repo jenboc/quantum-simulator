@@ -1,4 +1,4 @@
-module LinearOperatorSpec (tests) where
+module MathsSpec.LinearOperatorSpec (tests) where
 
 import Test.QuickCheck
 import Data.Complex
@@ -7,11 +7,11 @@ import Data.Maybe
 import TestUtils.Generators ()
 import TestUtils.ApproxEq
 import TestUtils.Constructors
-import VectorSpaceSpec (vectorSpaceLaws)
+import MathsSpec.VectorSpaceSpec (vectorSpaceLaws)
 
-import Quantum.LinearOperator
-import Quantum.StateVector
-import Quantum.VectorSpace
+import Maths.LinearOperator
+import Maths.StateVector
+import Maths.VectorSpace
 
 tests :: [(String, Property)]
 tests =

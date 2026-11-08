@@ -1,6 +1,6 @@
 module Quantum
     (
-        module Quantum.StateVector
+        module Quantum.Circuit
     ) where
 
-import Quantum.StateVector
+import Quantum.Circuit

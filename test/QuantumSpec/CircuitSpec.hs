@@ -1,4 +1,4 @@
-module CircuitSpec (tests) where
+module QuantumSpec.CircuitSpec (tests) where
 
 import Data.Complex
 import GHC.Float
@@ -8,10 +8,8 @@ import TestUtils.Generators ()
 import TestUtils.ApproxEq
 import TestUtils.Constructors
 
+import Maths
 import Quantum.Circuit
-import Quantum.LinearOperator
-import Quantum.StateVector
-import Quantum.VectorSpace
 
 tests :: [(String, Property)]
 tests =

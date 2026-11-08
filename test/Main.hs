@@ -2,10 +2,10 @@ module Main (main) where
 
 import Test.QuickCheck
 
-import qualified StateVectorSpec as SV
-import qualified LinearOperatorSpec as LO
-import qualified TensorProductSpec as TP
-import qualified CircuitSpec as C
+import qualified MathsSpec.StateVectorSpec as SV
+import qualified MathsSpec.LinearOperatorSpec as LO
+import qualified MathsSpec.TensorProductSpec as TP
+import qualified QuantumSpec.CircuitSpec as C
 
 allTests :: [(String, [(String, Property)])]
 allTests = 

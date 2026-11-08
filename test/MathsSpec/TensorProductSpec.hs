@@ -1,4 +1,4 @@
-module TensorProductSpec (tests) where
+module MathsSpec.TensorProductSpec (tests) where
 
 import Test.QuickCheck
 import Data.Complex
@@ -7,8 +7,8 @@ import TestUtils.Generators ()
 import TestUtils.ApproxEq
 import TestUtils.Constructors
 
-import Quantum.StateVector
-import Quantum.LinearOperator
+import Maths.StateVector
+import Maths.LinearOperator
 
 tests :: [(String, Property)]
 tests =

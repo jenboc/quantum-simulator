@@ -18,9 +18,7 @@ import GHC.TypeNats
 import Data.Complex
 import Data.Maybe (fromJust)
 
-import Quantum.VectorSpace
-import Quantum.StateVector
-import Quantum.LinearOperator
+import Maths
 
 -- Circuits and Linear Operators are one and the same
 type Circuit = LinearOperator

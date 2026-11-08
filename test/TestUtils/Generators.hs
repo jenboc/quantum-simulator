@@ -9,8 +9,7 @@ import Data.Proxy
 import GHC.TypeNats
 import Test.QuickCheck
 
-import Quantum.StateVector
-import Quantum.LinearOperator
+import Maths
 
 genComplex :: Gen (Complex Double)
 genComplex = do

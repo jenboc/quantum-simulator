@@ -1,4 +1,4 @@
-module Quantum.StateVector
+module Maths.StateVector
     (
         StateVector,
         mkStateVector,
@@ -12,9 +12,9 @@ import GHC.TypeNats
 import Data.Complex
 import Data.Proxy
 
-import Quantum.VectorSpace
+import Maths.VectorSpace
 
--- Quantum state vectors are described using CC^2 which is trivially
+-- Maths state vectors are described using CC^2 which is trivially
 -- a complex vector space of dimension 2
 newtype StateVector (qubitCount::Nat) = StateVector [Complex Double]
     deriving (Show, Eq)
