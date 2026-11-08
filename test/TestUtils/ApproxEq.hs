@@ -1,18 +1,27 @@
 module TestUtils.ApproxEq where
 
 import Data.Complex
+
 import Quantum.StateVector
 import Quantum.LinearOperator
 
 type ApproxEq a = a -> a -> Bool
 
-approxStateVectorEq :: ApproxEq StateVector
-approxStateVectorEq (StateVector (a, b)) (StateVector (c, d)) = (approxComplex a c) && (approxComplex b d)
-    where
-        approxComplex :: Complex Double -> Complex Double -> Bool
-        approxComplex x y = magnitude (x - y) < 1e-8
+approxComplexEq :: Complex Double -> Complex Double -> Bool
+approxComplexEq x y = magnitude (x - y) < 1e-8
 
-approxLinearOperatorEq :: ApproxEq LinearOperator
-approxLinearOperatorEq (LinearOperator (u1, u2)) (LinearOperator (v1, v2)) =
-    approxStateVectorEq u1 v1 &&
-    approxStateVectorEq u2 v2
+approxStateVectorEq :: ApproxEq (StateVector n)
+approxStateVectorEq x y =
+    let
+        xs = stateComponents x
+        ys = stateComponents y
+    in
+        and $ zipWith approxComplexEq xs ys
+
+approxLinearOperatorEq :: ApproxEq (LinearOperator n)
+approxLinearOperatorEq x y =
+    let
+        xs = linOpBasisImage x
+        ys = linOpBasisImage y
+    in
+        and $ zipWith approxStateVectorEq xs ys

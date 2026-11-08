@@ -3,11 +3,12 @@
 module VectorSpaceSpec (vectorSpaceLaws) where
 
 import Test.QuickCheck
-
 import Data.Complex
-import Quantum.StateVector
+
 import TestUtils.Generators ()
 import TestUtils.ApproxEq
+
+import Quantum.VectorSpace
 
 type VectorSpaceTest a = (VectorSpace a (Complex Double), Arbitrary a, Show a)
 type VectorSpaceProp a = VectorSpaceTest a => ApproxEq a -> Property
