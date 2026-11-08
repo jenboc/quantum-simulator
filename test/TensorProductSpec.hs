@@ -17,7 +17,8 @@ tests =
         ("tensorOps left associative", property prop_tensorOpsAssociative),
         ("tensorStates correctness", property prop_tensorStatesCorrectness),
         ("tensorOps correctness", property prop_tensorOpsCorrectness),
-        ("I_2 x I_2 = I_4", property prop_tensorIdentity)
+        ("I_2 x I_2 = I_4", property prop_tensorIdentity),
+        ("liftOperator correctness", property prop_liftOperatorCorrectness)
     ]
 
 
@@ -70,3 +71,13 @@ prop_tensorIdentity =
         approxLinearOperatorEq
             (tensorOps i2 i2)
             i4
+
+prop_liftOperatorCorrectness :: Bool
+prop_liftOperatorCorrectness =
+    let
+        u = linearOperator @1 [[1, 1], [1, -1]]
+        expected = tensorOps (tensorOps (idOperator @2) u) (idOperator @1)
+    in
+        approxLinearOperatorEq
+            (liftOperator @2 @1 u)
+            expected

@@ -1,3 +1,7 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# OPTIONS_GHC -fplugin GHC.TypeLits.Normalise
+                -fplugin GHC.TypeLits.KnownNat.Solver #-}
+
 module Quantum.LinearOperator
     (
         LinearOperator,
@@ -6,7 +10,8 @@ module Quantum.LinearOperator
         applyLinearOperator,
         composeLinearOperators,
         idOperator,
-        tensorOps
+        tensorOps,
+        liftOperator
     ) where
 
 import GHC.TypeNats
@@ -63,3 +68,10 @@ tensorOps :: (KnownNat n, KnownNat m, KnownNat (n + m))
     => LinearOperator n -> LinearOperator m -> LinearOperator (n + m)
 tensorOps (LinearOperator xs) (LinearOperator ys) =
     LinearOperator [tensorStates x y | x <- xs, y <- ys]
+
+-- Act on qubits k .. k+m-1, with r qubits after.
+liftOperator
+  :: forall k r m. (KnownNat k, KnownNat r, KnownNat m)
+  => LinearOperator m -> LinearOperator (k + m + r)
+liftOperator u =
+  tensorOps (tensorOps (idOperator @k) u) (idOperator @r)
