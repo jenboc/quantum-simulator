@@ -50,7 +50,7 @@ composeLinearOperators f (LinearOperator g) =
     LinearOperator $ map (applyLinearOperator f) g
 
 idOperator :: forall n. KnownNat n => LinearOperator n
-idOperator = let n' = natVal $ Proxy @n in
+idOperator = let n'::Int = 2^(natVal $ Proxy @n) in
     LinearOperator
     [
         fromJust $ mkStateVector [if i == j then 1 else 0 | j <- [1..n']]

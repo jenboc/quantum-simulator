@@ -3,11 +3,14 @@ module LinearOperatorSpec (tests) where
 import Test.QuickCheck
 import Data.Complex
 
-import Quantum.LinearOperator
-import Quantum.StateVector
 import TestUtils.Generators ()
 import TestUtils.ApproxEq
+import TestUtils.Constructors
 import VectorSpaceSpec (vectorSpaceLaws)
+
+import Quantum.LinearOperator
+import Quantum.StateVector
+import Quantum.VectorSpace
 
 tests :: [(String, Property)]
 tests =
@@ -19,30 +22,30 @@ tests =
         ("composition associativity", property prop_compositionAssociativity),
         ("composition identity", property prop_compositionIdentity),
         ("composition/application compatibility", property prop_compositionApplication)
-    ] ++ vectorSpaceLaws approxLinearOperatorEq
+    ] ++ vectorSpaceLaws (approxLinearOperatorEq @1)
 
-operatorA :: LinearOperator
-operatorA = LinearOperator
-    (
-        StateVector (1 :+ 0, 0 :+ 1),
-        StateVector (0 :+ 1, 1 :+ 0)
-    )
+operatorA :: LinearOperator 1
+operatorA = linearOperator
+    [
+        [1 :+ 0, 0 :+ 1],
+        [0 :+ 1, 1 :+ 0]
+    ]
 
-operatorB :: LinearOperator
-operatorB = LinearOperator
-    (
-        StateVector (2 :+ 0, 1 :+ 0),
-        StateVector (0 :+ 0, 3 :+ 0)
-    )
+operatorB :: LinearOperator 1
+operatorB = linearOperator
+    [
+        [2 :+ 0, 1 :+ 0],
+        [0 :+ 0, 3 :+ 0]
+    ]
 
 prop_addCorrectness :: Bool
 prop_addCorrectness =
     let
-        expected = LinearOperator
-            (
-                StateVector (3 :+ 0, 1 :+ 1),
-                StateVector (0 :+ 1, 4 :+ 0)
-            )
+        expected = linearOperator @1
+            [
+                [3 :+ 0, 1 :+ 1],
+                [0 :+ 1, 4 :+ 0]
+            ]
     in
         approxLinearOperatorEq
             (addVectors operatorA operatorB)
@@ -52,11 +55,11 @@ prop_scalarCorrectness :: Bool
 prop_scalarCorrectness =
     let
         k = 2 :+ 0
-        expected = LinearOperator
-            (
-                StateVector (2 :+ 0, 0 :+ 2),
-                StateVector (0 :+ 2, 2 :+ 0)
-            )
+        expected = linearOperator @1
+            [
+                [2 :+ 0, 0 :+ 2],
+                [0 :+ 2, 2 :+ 0]
+            ]
     in
         approxLinearOperatorEq
             (scaleVector k operatorA)
@@ -65,11 +68,11 @@ prop_scalarCorrectness =
 prop_compositionCorrectness :: Bool
 prop_compositionCorrectness =
     let
-        expected = LinearOperator
-            (
-                StateVector (2 :+ 1, 1 :+ 2),
-                StateVector (0 :+ 3, 3 :+ 0)
-            )
+        expected = linearOperator @1
+            [
+                [2 :+ 1, 1 :+ 2],
+                [0 :+ 3, 3 :+ 0]
+            ]
     in
         approxLinearOperatorEq
             (composeLinearOperators operatorA operatorB)
@@ -78,25 +81,25 @@ prop_compositionCorrectness =
 prop_applicationCorrectness :: Bool
 prop_applicationCorrectness =
     let
-        v = StateVector (1 :+ 0, 0 :+ 1)
-        expected = StateVector (0 :+ 0, 0 :+ 2)
+        v = stateVector @1 [1 :+ 0, 0 :+ 1]
+        expected = stateVector @1 [0 :+ 0, 0 :+ 2]
     in
         approxStateVectorEq
             (applyLinearOperator operatorA v)
             expected
 
-prop_compositionAssociativity :: LinearOperator -> LinearOperator -> LinearOperator -> Bool
+prop_compositionAssociativity :: LinearOperator 1 -> LinearOperator 1 -> LinearOperator 1 -> Bool
 prop_compositionAssociativity a b c =
     approxLinearOperatorEq
         (composeLinearOperators a (composeLinearOperators b c))
         (composeLinearOperators (composeLinearOperators a b) c)
 
-prop_compositionIdentity :: LinearOperator -> Bool
+prop_compositionIdentity :: LinearOperator 1 -> Bool
 prop_compositionIdentity h =
     approxLinearOperatorEq (composeLinearOperators idOperator h) h
     && approxLinearOperatorEq (composeLinearOperators h idOperator) h
 
-prop_compositionApplication :: LinearOperator -> LinearOperator -> StateVector -> Bool
+prop_compositionApplication :: LinearOperator 1 -> LinearOperator 1 -> StateVector 1 -> Bool
 prop_compositionApplication t s v =
     approxStateVectorEq
         (applyLinearOperator t (applyLinearOperator s v))

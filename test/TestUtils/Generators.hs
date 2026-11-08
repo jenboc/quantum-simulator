@@ -2,10 +2,15 @@
 
 module TestUtils.Generators where
 
+import Control.Monad (replicateM)
+import Data.Complex
+import Data.Maybe (fromJust)
+import Data.Proxy
+import GHC.TypeNats
+import Test.QuickCheck
+
 import Quantum.StateVector
 import Quantum.LinearOperator
-import Test.QuickCheck
-import Data.Complex
 
 genComplex :: Gen (Complex Double)
 genComplex = do
@@ -13,14 +18,12 @@ genComplex = do
     i <- choose (-10, 10)
     return (r :+ i)
 
-instance Arbitrary StateVector where
+instance KnownNat n => Arbitrary (StateVector n) where
     arbitrary = do
-        a <- genComplex
-        b <- genComplex
-        return $ StateVector (a, b)
+        comps <- replicateM (2^(natVal $ Proxy @n)) genComplex
+        return $ fromJust $ mkStateVector comps
 
-instance Arbitrary LinearOperator where
+instance KnownNat n => Arbitrary (LinearOperator n) where
     arbitrary = do
-        a <- arbitrary
-        b <- arbitrary
-        return $ LinearOperator (a, b)
+        images <- replicateM (2^(natVal $ Proxy @n)) arbitrary
+        return $ fromJust $ mkLinearOperator images
