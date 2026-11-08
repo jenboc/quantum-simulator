@@ -66,6 +66,7 @@ library
 
                       Quantum
                       Quantum.Circuit
+                      Quantum.Helpers
 
     -- Modules included in this library but not exported.
     -- other-modules:
@@ -100,6 +101,7 @@ test-suite quantum-simulator-test
                    MathsSpec.LinearOperatorSpec
                    MathsSpec.TensorProductSpec
                    QuantumSpec.CircuitSpec
+                   QuantumSpec.HelpersSpec
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:

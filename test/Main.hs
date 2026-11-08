@@ -6,6 +6,7 @@ import qualified MathsSpec.StateVectorSpec as SV
 import qualified MathsSpec.LinearOperatorSpec as LO
 import qualified MathsSpec.TensorProductSpec as TP
 import qualified QuantumSpec.CircuitSpec as C
+import qualified QuantumSpec.HelpersSpec as H
 
 allTests :: [(String, [(String, Property)])]
 allTests = 
@@ -13,7 +14,8 @@ allTests =
         ("State Vector", SV.tests),
         ("Linear Operator", LO.tests),
         ("Tensor Products", TP.tests),
-        ("Circuit", C.tests)
+        ("Circuit", C.tests),
+        ("Helpers", H.tests)
     ]
 
 main :: IO ()

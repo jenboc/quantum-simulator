@@ -3,11 +3,9 @@ module Maths.StateVector
         StateVector,
         mkStateVector,
         stateComponents,
-        basisVector,
         tensorStates
     ) where
 
-import Control.Monad
 import GHC.TypeNats
 import Data.Complex
 import Data.Proxy
@@ -36,19 +34,6 @@ instance KnownNat n => VectorSpace (StateVector n) (Complex Double) where
 
     scaleVector k (StateVector x)
         = StateVector $ map (k *) x
-
--- Basis Vector Helpers
-basisVector :: forall n. KnownNat n => String -> Maybe (StateVector n)
-basisVector s = let n' = (fromIntegral $ natVal $ Proxy @n) in
-    do
-        guard (length s == n')
-        idx <- foldM step 0 s
-        mkStateVector [if i == idx then 1 else 0 | i <- [0..2^(length s) - 1]]
-    where
-        step :: Int -> Char -> Maybe Int
-        step acc '0' = Just (2 * acc)
-        step acc '1' = Just (2 * acc + 1)
-        step _ _ = Nothing
 
 -- Tensor products are important
 tensorStates :: (KnownNat n, KnownNat m, KnownNat (n + m)) 
