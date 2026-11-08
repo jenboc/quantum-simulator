@@ -3,11 +3,14 @@ module Quantum.Circuit
         Circuit,
         mkCircuit,
         (>>>),
+        (.*.),
         runCircuit,
         pauliX,
         pauliY,
         pauliZ,
-        hadamard
+        hadamard,
+        cnot,
+        bell
     ) where
 
 import GHC.Float
@@ -29,6 +32,11 @@ mkCircuit = mkLinearOperator
 (>>>) :: KnownNat n => Circuit n -> Circuit n -> Circuit n
 (>>>) = flip composeLinearOperators
 infixl 5 >>>
+
+(.*.) :: (KnownNat n, KnownNat m, KnownNat (n + m))
+    => LinearOperator n -> LinearOperator m -> LinearOperator (n + m)
+(.*.) = tensorOps
+infixr 6 .*.
 
 -- Thus running a circuit is precisely the same as evaluating an operator
 runCircuit :: KnownNat n => Circuit n -> StateVector n -> StateVector n
@@ -62,3 +70,16 @@ hadamard = scaleVector (1 / (sqrtDouble 2) :+ 0) $ fromJust $ mkLinearOperator
         fromJust $ mkStateVector [1, 1],
         fromJust $ mkStateVector [1, -1]
     ]
+
+cnot :: Circuit 2
+cnot = fromJust $ mkLinearOperator $ map fromJust
+    [
+        mkStateVector [1, 0, 0, 0],
+        mkStateVector [0, 1, 0, 0],
+        mkStateVector [0, 0, 0, 1],
+        mkStateVector [0, 0, 1, 0]
+    ]
+
+bell :: Circuit 2
+bell = hadamard .*. (idOperator @1)
+    >>> cnot

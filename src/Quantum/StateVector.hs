@@ -2,7 +2,8 @@ module Quantum.StateVector
     (
         StateVector,
         mkStateVector,
-        stateComponents
+        stateComponents,
+        tensorStates
     ) where
 
 import GHC.TypeNats
@@ -24,6 +25,7 @@ mkStateVector xs
 stateComponents :: StateVector n -> [Complex Double]
 stateComponents (StateVector xs) = xs
 
+-- Naturally, StateVectors are elements of a vector space
 instance KnownNat n => VectorSpace (StateVector n) (Complex Double) where
     zeroVector = StateVector $ replicate (2^(natVal $ Proxy @n)) 0
 
@@ -32,3 +34,9 @@ instance KnownNat n => VectorSpace (StateVector n) (Complex Double) where
 
     scaleVector k (StateVector x)
         = StateVector $ map (k *) x
+
+-- Tensor products are important
+tensorStates :: (KnownNat n, KnownNat m, KnownNat (n + m)) 
+    => StateVector n -> StateVector m -> StateVector (n + m)
+tensorStates (StateVector xs) (StateVector ys) =
+    StateVector [x * y | x <- xs, y <- ys]

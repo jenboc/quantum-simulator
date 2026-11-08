@@ -72,7 +72,9 @@ library
     -- other-extensions:
 
     -- Other library packages from which modules are imported.
-    build-depends:    base ^>=4.20.2.0
+    build-depends:    base ^>=4.20.2.0,
+                      ghc-typelits-knownnat,
+                      ghc-typelits-natnormalise
 
     -- Directories containing source files.
     hs-source-dirs:   src
@@ -94,6 +96,7 @@ test-suite quantum-simulator-test
                    VectorSpaceSpec
                    StateVectorSpec
                    LinearOperatorSpec
+                   TensorProductSpec
                    CircuitSpec
 
     -- LANGUAGE extensions used by modules in this package.

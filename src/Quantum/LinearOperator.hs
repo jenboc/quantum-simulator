@@ -1,3 +1,7 @@
+{-# LANGUAGE AllowAmbiguousTypes #-}
+{-# OPTIONS_GHC -fplugin GHC.TypeLits.Normalise
+                -fplugin GHC.TypeLits.KnownNat.Solver #-}
+
 module Quantum.LinearOperator
     (
         LinearOperator,
@@ -5,7 +9,9 @@ module Quantum.LinearOperator
         linOpBasisImage,
         applyLinearOperator,
         composeLinearOperators,
-        idOperator
+        idOperator,
+        tensorOps,
+        liftOperator
     ) where
 
 import GHC.TypeNats
@@ -56,3 +62,16 @@ idOperator = let n'::Int = 2^(natVal $ Proxy @n) in
         fromJust $ mkStateVector [if i == j then 1 else 0 | j <- [1..n']]
         | i <- [1..n']
     ]
+
+-- Tensor Products are important
+tensorOps :: (KnownNat n, KnownNat m, KnownNat (n + m))
+    => LinearOperator n -> LinearOperator m -> LinearOperator (n + m)
+tensorOps (LinearOperator xs) (LinearOperator ys) =
+    LinearOperator [tensorStates x y | x <- xs, y <- ys]
+
+-- Act on qubits k .. k+m-1, with r qubits after.
+liftOperator
+  :: forall k r m. (KnownNat k, KnownNat r, KnownNat m)
+  => LinearOperator m -> LinearOperator (k + m + r)
+liftOperator u =
+  tensorOps (tensorOps (idOperator @k) u) (idOperator @r)
