@@ -56,3 +56,9 @@ idOperator = let n'::Int = 2^(natVal $ Proxy @n) in
         fromJust $ mkStateVector [if i == j then 1 else 0 | j <- [1..n']]
         | i <- [1..n']
     ]
+
+-- Tensor Products are important
+tensorOps :: (KnownNat n, KnownNat m, KnownNat (n + m))
+    => LinearOperator n -> LinearOperator m -> LinearOperator (n + m)
+tensorOps xs ys =
+    LinearOperator [tensorStates x y | x <- xs, y <- ys]
