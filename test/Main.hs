@@ -1,8 +1,10 @@
 module Main (main) where
 
 import Test.QuickCheck
+
 import qualified StateVectorSpec as SV
 import qualified LinearOperatorSpec as LO
+import qualified TensorProductSpec as TP
 import qualified CircuitSpec as C
 
 allTests :: [(String, [(String, Property)])]
@@ -10,6 +12,7 @@ allTests =
     [
         ("State Vector", SV.tests),
         ("Linear Operator", LO.tests),
+        ("Tensor Products", TP.tests),
         ("Circuit", C.tests)
     ]
 

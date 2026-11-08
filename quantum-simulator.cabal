@@ -94,6 +94,7 @@ test-suite quantum-simulator-test
                    VectorSpaceSpec
                    StateVectorSpec
                    LinearOperatorSpec
+                   TensorProductSpec
                    CircuitSpec
 
     -- LANGUAGE extensions used by modules in this package.

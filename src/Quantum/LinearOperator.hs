@@ -5,7 +5,8 @@ module Quantum.LinearOperator
         linOpBasisImage,
         applyLinearOperator,
         composeLinearOperators,
-        idOperator
+        idOperator,
+        tensorOps
     ) where
 
 import GHC.TypeNats
@@ -60,5 +61,5 @@ idOperator = let n'::Int = 2^(natVal $ Proxy @n) in
 -- Tensor Products are important
 tensorOps :: (KnownNat n, KnownNat m, KnownNat (n + m))
     => LinearOperator n -> LinearOperator m -> LinearOperator (n + m)
-tensorOps xs ys =
+tensorOps (LinearOperator xs) (LinearOperator ys) =
     LinearOperator [tensorStates x y | x <- xs, y <- ys]
