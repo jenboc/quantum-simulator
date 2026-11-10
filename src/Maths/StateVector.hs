@@ -39,6 +39,12 @@ instance KnownNat n => InnerProductSpace (StateVector n) (Complex Double) where
     innerProduct (StateVector v) (StateVector u) =
         sum $ zipWith (\x y -> conjugate x * y) u v
 
+    vectorMagSqr v = innerProduct v v
+
+    vectorMag = sqrt . vectorMagSqr
+
+    normaliseVector v = scaleVector (1 / vectorMag v) v
+
 -- Tensor products are important
 tensorStates :: (KnownNat n, KnownNat m, KnownNat (n + m)) 
     => StateVector n -> StateVector m -> StateVector (n + m)

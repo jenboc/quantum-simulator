@@ -13,7 +13,8 @@ tests :: [(String, Property)]
 tests = 
     [
         ("Std. Basis Measurement Correctness (2D)", property prop_stdBasisCorrectness2D),
-        ("Std. Basis Measurement Correctness (4D)", property prop_stdBasisCorrectness4D)
+        ("Std. Basis Measurement Correctness (4D)", property prop_stdBasisCorrectness4D),
+        ("Unnormalised Measurement Fallback", property prop_normalisationFallback)
     ]
 
 resultsMatch :: MeasurementResult n -> MeasurementResult n -> Bool
@@ -47,5 +48,13 @@ prop_stdBasisCorrectness4D =
                 (0.5, stateVector @2 [0, 0, 1, 0]),
                 (0.25, stateVector @2 [0, 0, 0, 1])
             ]
+    in
+        resultsMatch (stdMeasure v) expected
+
+prop_normalisationFallback :: Bool
+prop_normalisationFallback =
+    let
+        v = stateVector @1 [2, 0]
+        expected = [(1, stateVector @1 [1, 0])]
     in
         resultsMatch (stdMeasure v) expected

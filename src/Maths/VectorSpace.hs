@@ -11,3 +11,6 @@ class VectorSpace v k | v -> k where
 
 class VectorSpace v k => InnerProductSpace v k where
     innerProduct :: v -> v -> k
+    vectorMagSqr :: v -> k
+    vectorMag :: v -> k
+    normaliseVector :: v -> v
