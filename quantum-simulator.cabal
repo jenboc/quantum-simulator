@@ -67,6 +67,7 @@ library
                       Quantum
                       Quantum.Circuit
                       Quantum.Helpers
+                      Quantum.Measurement
 
     -- Modules included in this library but not exported.
     -- other-modules:
