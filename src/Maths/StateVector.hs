@@ -15,7 +15,11 @@ import Maths.VectorSpace
 -- Maths state vectors are described using CC^2 which is trivially
 -- a complex vector space of dimension 2
 newtype StateVector (qubitCount::Nat) = StateVector [Complex Double]
-    deriving (Show, Eq)
+    deriving Show
+
+instance KnownNat n => Eq (StateVector n) where
+    (StateVector xs) == (StateVector ys) = all (1e-15 >) $ 
+        zipWith (\x y -> magnitude (x - y)) xs ys
 
 mkStateVector :: forall n. KnownNat n => [Complex Double] -> Maybe (StateVector n)
 mkStateVector xs

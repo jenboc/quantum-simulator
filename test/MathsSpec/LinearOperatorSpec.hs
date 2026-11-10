@@ -24,7 +24,9 @@ tests =
         ("application correctness", property prop_applicationCorrectness),
         ("composition associativity", property prop_compositionAssociativity),
         ("composition identity", property prop_compositionIdentity),
-        ("composition/application compatibility", property prop_compositionApplication)
+        ("composition/application compatibility", property prop_compositionApplication),
+        ("hermitian check correctness", property prop_hermitianCorrectness),
+        ("unitary check correctness", property prop_unitaryCorrectness)
     ] ++ vectorSpaceLaws (approxLinearOperatorEq @1)
 
 prop_nothingConstructor :: Bool
@@ -121,3 +123,35 @@ prop_compositionApplication t s v =
     approxStateVectorEq
         (applyLinearOperator t (applyLinearOperator s v))
         (applyLinearOperator (composeLinearOperators t s) v)
+
+prop_hermitianCorrectness :: Bool
+prop_hermitianCorrectness =
+    let
+        herm = scaleVector (1 / sqrt 2) $ linearOperator @1
+            [
+                [1, 1],
+                [1, -1]
+            ]
+        notHerm = linearOperator @1
+            [
+                [0 :+ 1, 0],
+                [0, 1]
+            ]
+    in
+        isHermitian herm && not (isHermitian notHerm)
+
+prop_unitaryCorrectness :: Bool
+prop_unitaryCorrectness =
+    let
+        unit = scaleVector (1 / sqrt 2) $ linearOperator @1
+            [
+                [1, 1],
+                [1, -1]
+            ]
+        notUnit = linearOperator @1
+            [
+                [3, 4],
+                [5, 6]
+            ]
+    in
+        isUnitary unit && not (isUnitary notUnit)
