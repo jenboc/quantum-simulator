@@ -8,7 +8,6 @@ module Maths.StateVector
 
 import GHC.TypeNats
 import Data.Complex
-import Data.Hashable
 import Data.Proxy
 
 import Maths.VectorSpace
@@ -45,7 +44,3 @@ tensorStates :: (KnownNat n, KnownNat m, KnownNat (n + m))
     => StateVector n -> StateVector m -> StateVector (n + m)
 tensorStates (StateVector xs) (StateVector ys) =
     StateVector [x * y | x <- xs, y <- ys]
-
--- Needs to be hashable so we can use it in hashmaps
-instance KnownNat n => Hashable (StateVector n) where
-    hashWithSalt salt (StateVector l) = hashWithSalt salt l
