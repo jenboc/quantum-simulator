@@ -103,6 +103,7 @@ test-suite quantum-simulator-test
                    MathsSpec.TensorProductSpec
                    QuantumSpec.CircuitSpec
                    QuantumSpec.HelpersSpec
+                   QuantumSpec.MeasurementSpec
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:

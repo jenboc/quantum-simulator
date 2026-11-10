@@ -1,24 +1,35 @@
 module Quantum.Measurement 
     (
-        stdMeasure
+        stdMeasure,
+        MeasurementResult
     ) where
 
 import GHC.TypeNats
 import Data.Complex
 import Data.Proxy
-import Data.Maybe
+import Data.Bits (Bits(testBit))
+import Data.List (sortBy)
+import Data.Ord
 
 import Quantum.Helpers
 import Maths
-import Data.Bits (Bits(testBit))
 
 -- Each outcome is (probability, post-measurement state)
--- State is Nothing when p = 0, since no state results
-type MeasurementResult (n::Nat) = [(Double, Maybe (StateVector n))]
+type MeasurementResult (n::Nat) = [(Double, StateVector n)]
+
+-- StateVector is Nothing if probability is ~0
+normalise :: KnownNat n => [(Double, Maybe (StateVector n))] -> MeasurementResult n
+normalise = sortOutcomes . dropNothing
+    where
+        dropNothing :: [(Double, Maybe (StateVector n))] -> MeasurementResult n
+        dropNothing xs = [(a, b) | (a, Just b) <- xs]
+
+        sortOutcomes :: MeasurementResult n -> MeasurementResult n
+        sortOutcomes = sortBy (comparing (Down . fst) <> comparing (map realPart . stateComponents . snd))
 
 -- Measure a vector against a partition of an orthonormal basis
 projectMeasure :: KnownNat n => [[StateVector n]] -> StateVector n -> MeasurementResult n
-projectMeasure blocks v = map outcome blocks
+projectMeasure blocks v = normalise $ map outcome blocks
     where
         outcome block =
             let
@@ -37,7 +48,7 @@ stdMeasure v =
         nq = fromIntegral (natVal $ Proxy @n)
         bits i = [if testBit i k then '1' else '0' | k <- [nq - 1, nq - 2 .. 0]]
     in
-        [
+        normalise [
             (p, if p < 1e-12 then Nothing else basisVector @n (bits i))
             | (i, a) <- zip [0::Int ..] (stateComponents v),
               let p = magnitude a^(2::Int)
