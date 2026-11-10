@@ -8,6 +8,7 @@ module Maths.StateVector
 
 import GHC.TypeNats
 import Data.Complex
+import Data.Hashable
 import Data.Proxy
 
 import Maths.VectorSpace
@@ -25,7 +26,7 @@ mkStateVector xs
 stateComponents :: StateVector n -> [Complex Double]
 stateComponents (StateVector xs) = xs
 
--- Naturally, StateVectors are elements of a vector space
+-- Naturally, StateVectors are elements of a vector space with an inner product
 instance KnownNat n => VectorSpace (StateVector n) (Complex Double) where
     zeroVector = StateVector $ replicate (2^(natVal $ Proxy @n)) 0
 
@@ -35,8 +36,16 @@ instance KnownNat n => VectorSpace (StateVector n) (Complex Double) where
     scaleVector k (StateVector x)
         = StateVector $ map (k *) x
 
+instance KnownNat n => InnerProductSpace (StateVector n) (Complex Double) where
+    innerProduct (StateVector v) (StateVector u) =
+        sum $ zipWith (\x y -> conjugate x * y) u v
+
 -- Tensor products are important
 tensorStates :: (KnownNat n, KnownNat m, KnownNat (n + m)) 
     => StateVector n -> StateVector m -> StateVector (n + m)
 tensorStates (StateVector xs) (StateVector ys) =
     StateVector [x * y | x <- xs, y <- ys]
+
+-- Needs to be hashable so we can use it in hashmaps
+instance KnownNat n => Hashable (StateVector n) where
+    hashWithSalt salt (StateVector l) = hashWithSalt salt l
