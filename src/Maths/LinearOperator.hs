@@ -11,13 +11,19 @@ module Maths.LinearOperator
         composeLinearOperators,
         idOperator,
         tensorOps,
-        liftOperator
+        liftOperator,
+        isHermitian,
+        isUnitary,
+        eigenspaces
     ) where
 
 import GHC.TypeNats
 import Data.Complex
+import Data.List (transpose)
 import Data.Maybe (fromJust)
 import Data.Proxy
+
+import qualified Numeric.LinearAlgebra as LA
 
 import Maths.VectorSpace
 import Maths.StateVector
@@ -25,7 +31,7 @@ import Maths.StateVector
 -- We define a linear operator based upon the images of the basis vectors
 -- LinearOperator (image of e1, image of e2)
 newtype LinearOperator (qubitCount::Nat) = LinearOperator [StateVector qubitCount]
-    deriving (Show, Eq)
+    deriving (Show)
 
 mkLinearOperator :: forall n. KnownNat n => [StateVector n] -> Maybe (LinearOperator n)
 mkLinearOperator xs
@@ -44,6 +50,9 @@ instance KnownNat n => VectorSpace (LinearOperator n) (Complex Double) where
 
     scaleVector k (LinearOperator x)
         = LinearOperator $ map (scaleVector k) x
+
+instance KnownNat n => Eq (LinearOperator n) where
+    (LinearOperator us) == (LinearOperator vs) = and (zipWith (==) us vs)
 
 -- Application of a linear operator to a state vector
 applyLinearOperator :: KnownNat n => LinearOperator n -> StateVector n -> StateVector n
@@ -75,3 +84,22 @@ liftOperator
   => LinearOperator m -> LinearOperator (k + m + r)
 liftOperator u =
   tensorOps (tensorOps (idOperator @k) u) (idOperator @r)
+
+-- Check properties of a linear operator
+conjTranspose :: forall n. KnownNat n => LinearOperator n -> LinearOperator n
+conjTranspose (LinearOperator images) = 
+    LinearOperator
+    [
+        fromJust $ mkStateVector (map conjugate row)
+        | row <- transpose (map stateComponents images)
+    ]
+
+isHermitian :: KnownNat n => LinearOperator n -> Bool
+isHermitian u = u == conjTranspose u
+
+isUnitary :: forall n. KnownNat n => LinearOperator n -> Bool
+isUnitary u = composeLinearOperators u (conjTranspose u) == idOperator @n
+
+-- Get the eigenspaces of a linear operator
+eigenspaces :: forall n. KnownNat n => LinearOperator n -> Maybe [(Double, [StateVector n])]
+eigenspaces (LinearOperator vs) = Nothing

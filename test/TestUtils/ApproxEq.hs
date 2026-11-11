@@ -6,8 +6,14 @@ import Maths
 
 type ApproxEq a = a -> a -> Bool
 
+epsilon :: Double
+epsilon = 1e-8
+
+approxDoubleEq :: Double -> Double -> Bool
+approxDoubleEq x y = abs (x - y) < epsilon
+
 approxComplexEq :: Complex Double -> Complex Double -> Bool
-approxComplexEq x y = magnitude (x - y) < 1e-8
+approxComplexEq x y = magnitude (x - y) < epsilon
 
 approxStateVectorEq :: ApproxEq (StateVector n)
 approxStateVectorEq x y =
