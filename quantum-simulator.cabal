@@ -103,6 +103,7 @@ test-suite quantum-simulator-test
                    MathsSpec.StateVectorSpec
                    MathsSpec.LinearOperatorSpec
                    MathsSpec.TensorProductSpec
+                   MathsSpec.InnerProductSpaceSpec
                    MathsSpec.EigenSpec
                    QuantumSpec.CircuitSpec
                    QuantumSpec.HelpersSpec

@@ -43,7 +43,7 @@ instance KnownNat n => VectorSpace (StateVector n) (Complex Double) where
 
 instance KnownNat n => InnerProductSpace (StateVector n) (Complex Double) where
     innerProduct (StateVector v) (StateVector u) =
-        sum $ zipWith (\x y -> conjugate x * y) u v
+        sum $ zipWith (\x y -> x * conjugate y) u v
 
     vectorMagSqr v = innerProduct v v
 

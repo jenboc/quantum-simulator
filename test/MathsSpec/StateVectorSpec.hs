@@ -8,18 +8,19 @@ import TestUtils.Generators ()
 import TestUtils.ApproxEq
 import TestUtils.Constructors
 import MathsSpec.VectorSpaceSpec
+import MathsSpec.InnerProductSpaceSpec
 
 import Maths.VectorSpace
 import Maths.StateVector
 
 tests :: [(String, Property)]
-tests = 
+tests = let eq = approxStateVectorEq @1 in
     [
         ("incorrect construction returns nothing", property prop_nothingConstructor),
         ("correct construction returns just", property prop_justConstructor),
         ("addition correctness", property prop_addCorrectness),
         ("scalar multiplication correctness", property prop_scalarCorrectness)
-    ] ++ vectorSpaceLaws (approxStateVectorEq @1)
+    ] ++ vectorSpaceLaws eq ++ innerProductLaws eq
 
 prop_nothingConstructor :: Bool
 prop_nothingConstructor = isNothing (mkStateVector @1 [])
