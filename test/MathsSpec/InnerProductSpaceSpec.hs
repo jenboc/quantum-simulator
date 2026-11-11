@@ -19,7 +19,9 @@ innerProductLaws eq = map (\(s, f) -> (s, f eq))
         ("<x|y> = <y|x>*", prop_conjugationSwapsOrder),
         ("<x|ay + bz> = a<x|y> + b<x|z>", prop_linearityInSecondArg),
         ("<y|ax> = a<y|x> = <a*y|x>", prop_scalarMovement),
-        ("<u|u> >= 0 and <u|u> = 0 <=> u = 0", prop_positiveDefinite)
+        ("<u|u> >= 0 and <u|u> = 0 <=> u = 0", prop_positiveDefinite),
+        ("Valid magnitude definitions", prop_magDefs),
+        ("Normalised vectors have magnitude = 1", prop_normalisationDef)
     ]
 
 -- <x|y> = <y|x>*
@@ -70,3 +72,19 @@ prop_positiveDefinite eq =
                 then approxComplexEq dot 0
                 else realPart dot >= 0 && approxDoubleEq (imagPart dot) 0
 
+-- |u|^2 = |u| * |u| = <u|u>
+prop_magDefs :: forall a. InnerProdProp a
+prop_magDefs _ =
+    forAll (arbitrary::Gen a) $ \u ->
+        let
+            sqd = vectorMagSqr u
+            mag = vectorMag u
+            dot = innerProduct u u
+        in
+            approxComplexEq dot sqd && approxComplexEq (mag * mag) sqd
+
+-- Normalised vectors necessarily have magnitude of 1
+prop_normalisationDef :: forall a. InnerProdProp a
+prop_normalisationDef _ =
+    forAll (arbitrary::Gen a) $ \u ->
+        approxComplexEq 1 (vectorMag $ normaliseVector u)
