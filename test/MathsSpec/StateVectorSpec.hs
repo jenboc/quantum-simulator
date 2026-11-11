@@ -19,7 +19,10 @@ tests = let eq = approxStateVectorEq @1 in
         ("incorrect construction returns nothing", property prop_nothingConstructor),
         ("correct construction returns just", property prop_justConstructor),
         ("addition correctness", property prop_addCorrectness),
-        ("scalar multiplication correctness", property prop_scalarCorrectness)
+        ("scalar multiplication correctness", property prop_scalarCorrectness),
+        ("global phase removal invariant", prop_globalPhaseInvariant),
+        ("global phase removal preserves magnitude", property prop_globalPhaseRemovalPreservesMagnitude),
+        ("global phase canonical representation", property prop_globalPhaseCanonical)
     ] ++ vectorSpaceLaws eq ++ innerProductLaws eq
 
 prop_nothingConstructor :: Bool
@@ -47,3 +50,30 @@ prop_scalarCorrectness =
         expected = stateVector @1 [(-7) :+ 16, (-9) :+ 38]
     in
         approxStateVectorEq (scaleVector k v) expected 
+
+prop_globalPhaseInvariant :: Property
+prop_globalPhaseInvariant =
+    forAll (arbitrary::Gen (StateVector 1)) $ \v ->
+    forAll (choose (-pi, pi)) $ \theta ->
+        let
+            phase = cis theta
+            actual = removeGlobalPhase (scaleVector phase v)
+            expected = removeGlobalPhase v
+        in
+            approxStateVectorEq actual expected
+
+prop_globalPhaseRemovalPreservesMagnitude :: StateVector 1 -> Bool
+prop_globalPhaseRemovalPreservesMagnitude v = let u = removeGlobalPhase v in
+    approxDoubleEq (realPart $ vectorMagSqr v) (realPart $ vectorMagSqr u)
+
+prop_globalPhaseCanonical :: StateVector 1 -> Bool
+prop_globalPhaseCanonical v =
+    let
+        u = removeGlobalPhase v
+        nonZero = filter (/= 0) (stateComponents u)
+    in
+        case nonZero of
+            [] -> True
+            (z:_) ->
+                approxDoubleEq (imagPart z) 0
+                && realPart z > 0
