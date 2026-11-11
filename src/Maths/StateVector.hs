@@ -3,12 +3,14 @@ module Maths.StateVector
         StateVector,
         mkStateVector,
         stateComponents,
+        removeGlobalPhase,
         tensorStates
     ) where
 
 import GHC.TypeNats
 import Data.Complex
 import Data.Proxy
+import Data.List
 
 import Maths.VectorSpace
 
@@ -48,6 +50,13 @@ instance KnownNat n => InnerProductSpace (StateVector n) (Complex Double) where
     vectorMag = sqrt . vectorMagSqr
 
     normaliseVector v = scaleVector (1 / vectorMag v) v
+
+-- State Vectors are equal up to global phase
+removeGlobalPhase :: KnownNat n => StateVector n -> StateVector n
+removeGlobalPhase v =
+    case find (/= 0) (stateComponents v) of
+        Nothing -> v
+        Just z -> scaleVector (conjugate z / (magnitude z :+ 0)) v
 
 -- Tensor products are important
 tensorStates :: (KnownNat n, KnownNat m, KnownNat (n + m)) 

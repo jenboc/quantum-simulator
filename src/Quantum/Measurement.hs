@@ -1,7 +1,8 @@
 module Quantum.Measurement 
     (
+        MeasurementResult,
         stdMeasure,
-        MeasurementResult
+        obsMeasure
     ) where
 
 import GHC.TypeNats
@@ -13,6 +14,10 @@ import Data.Ord
 
 import Quantum.Helpers
 import Maths
+
+-- Tolerance for double comparison
+tol :: Double
+tol = 1e-12
 
 -- Each outcome is (probability, post-measurement state)
 type MeasurementResult (n::Nat) = [(Double, StateVector n)]
@@ -27,6 +32,10 @@ normaliseResult = sortOutcomes . dropNothing
         sortOutcomes :: MeasurementResult n -> MeasurementResult n
         sortOutcomes = sortBy (comparing (Down . fst) <> comparing (map realPart . stateComponents . snd))
 
+-- StateVectors must be normalised and without global phase
+cleanVector :: KnownNat n => StateVector n -> StateVector n
+cleanVector = removeGlobalPhase . normaliseVector
+
 -- Measure a vector against a partition of an orthonormal basis
 projectMeasure :: KnownNat n => [[StateVector n]] -> StateVector n -> MeasurementResult n
 projectMeasure blocks v = normaliseResult $ map outcome blocks
@@ -37,7 +46,7 @@ projectMeasure blocks v = normaliseResult $ map outcome blocks
                 p = sum [(magnitude a)^(2::Int) | (a, _) <- amps]
                 proj = foldr addVectors zeroVector [scaleVector a b | (a, b) <- amps]
             in
-                if p < 1e-12
+                if p < tol
                     then (p, Nothing)
                     else (p, Just (scaleVector (1 / sqrt p :+ 0) proj))
 
@@ -47,10 +56,19 @@ stdMeasure v =
     let
         nq = fromIntegral (natVal $ Proxy @n)
         bits i = [if testBit i k then '1' else '0' | k <- [nq - 1, nq - 2 .. 0]]
-        v' = normaliseVector v
+        v' = cleanVector v
     in
         normaliseResult [
-            (p, if p < 1e-12 then Nothing else basisVector @n (bits i))
+            (p, if p < tol then Nothing else basisVector @n (bits i))
             | (i, a) <- zip [0::Int ..] (stateComponents v'),
               let p = magnitude a^(2::Int)
         ]
+
+-- Measure wrt. an observable
+-- Recall that observables are just Hermitian Operators on the Hilbert Space
+obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (MeasurementResult n)
+obsMeasure op v
+    | not (isHermitian op) = Left "Operator is not hermitian"
+    | otherwise = case findEigenbasis tol op of
+        Left x -> Left x
+        Right partitioned -> Right . projectMeasure (map eigenvectors partitioned) $ cleanVector v
