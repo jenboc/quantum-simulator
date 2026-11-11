@@ -5,6 +5,7 @@ import Test.QuickCheck
 import qualified MathsSpec.StateVectorSpec as SV
 import qualified MathsSpec.LinearOperatorSpec as LO
 import qualified MathsSpec.TensorProductSpec as TP
+import qualified MathsSpec.EigenSpec as E
 import qualified QuantumSpec.CircuitSpec as C
 import qualified QuantumSpec.HelpersSpec as H
 import qualified QuantumSpec.MeasurementSpec as M
@@ -15,6 +16,7 @@ allTests =
         ("State Vector", SV.tests),
         ("Linear Operator", LO.tests),
         ("Tensor Products", TP.tests),
+        ("Eigenspaces", E.tests),
         ("Circuit", C.tests),
         ("Helpers", H.tests),
         ("Measurement", M.tests)

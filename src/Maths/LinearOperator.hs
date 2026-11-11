@@ -13,7 +13,8 @@ module Maths.LinearOperator
         tensorOps,
         liftOperator,
         isHermitian,
-        isUnitary
+        isUnitary,
+        eigenspaces
     ) where
 
 import GHC.TypeNats
@@ -21,6 +22,8 @@ import Data.Complex
 import Data.List (transpose)
 import Data.Maybe (fromJust)
 import Data.Proxy
+
+import qualified Numeric.LinearAlgebra as LA
 
 import Maths.VectorSpace
 import Maths.StateVector
@@ -96,3 +99,7 @@ isHermitian u = u == conjTranspose u
 
 isUnitary :: forall n. KnownNat n => LinearOperator n -> Bool
 isUnitary u = composeLinearOperators u (conjTranspose u) == idOperator @n
+
+-- Get the eigenspaces of a linear operator
+eigenspaces :: forall n. KnownNat n => LinearOperator n -> Maybe [(Double, [StateVector n])]
+eigenspaces (LinearOperator vs) = Nothing

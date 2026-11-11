@@ -63,6 +63,7 @@ library
                       Maths.VectorSpace
                       Maths.StateVector
                       Maths.LinearOperator
+                      Maths.Eigen
 
                       Quantum
                       Quantum.Circuit
@@ -77,6 +78,7 @@ library
 
     -- Other library packages from which modules are imported.
     build-depends:    base ^>=4.20.2.0,
+                      hmatrix,
                       ghc-typelits-knownnat,
                       ghc-typelits-natnormalise
 
@@ -101,6 +103,7 @@ test-suite quantum-simulator-test
                    MathsSpec.StateVectorSpec
                    MathsSpec.LinearOperatorSpec
                    MathsSpec.TensorProductSpec
+                   MathsSpec.EigenSpec
                    QuantumSpec.CircuitSpec
                    QuantumSpec.HelpersSpec
                    QuantumSpec.MeasurementSpec
