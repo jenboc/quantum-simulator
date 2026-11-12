@@ -106,7 +106,7 @@ test-suite quantum-simulator-test
                    MathsSpec.TensorProductSpec
                    MathsSpec.InnerProductSpaceSpec
                    MathsSpec.EigenSpec
-                   QuantumSpec.CircuitSpec
+                   QuantumSpec.UnitaryCircuitSpec
                    QuantumSpec.HelpersSpec
                    QuantumSpec.MeasurementSpec
                    QuantumSpec.CommonOpsSpec
