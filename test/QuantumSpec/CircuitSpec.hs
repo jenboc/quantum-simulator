@@ -9,11 +9,8 @@ import TestUtils.ApproxEq
 import TestUtils.Constructors
 
 import Maths
-import Quantum.Circuit
 
 tests :: [(String, Property)]
 tests =
     [
     ]
-
-

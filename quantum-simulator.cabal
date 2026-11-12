@@ -66,10 +66,10 @@ library
                       Maths.Eigen
 
                       Quantum
-                      Quantum.Circuit
                       Quantum.Helpers
                       Quantum.Measurement
                       Quantum.CommonOperators
+                      Quantum.UnitaryCircuit
 
     -- Modules included in this library but not exported.
     -- other-modules:
