@@ -1,7 +1,10 @@
 module Quantum.CommonOperators where
 
+import GHC.TypeNats
 import Data.Complex
 import Data.Maybe (fromJust)
+import Data.Proxy
+import Data.Bits
 
 import Maths
 
@@ -44,3 +47,21 @@ cnot = fromJust $ mkLinearOperator $ map fromJust
 
 bell :: LinearOperator 2
 bell = composeLinearOperators cnot (tensorOps hadamard (idOperator @1))
+
+swap :: forall n. KnownNat n => Int -> Int -> Maybe (LinearOperator n)
+swap a b
+    | a < 0 || a >= n' || b < 0 || b >= n' = Nothing
+    | a == b = Just idOperator
+    | otherwise = mkLinearOperator
+        [
+            fromJust $ mkStateVector [if i == swapIdx j then 1 else 0 | j <- [0..d-1]]
+            | i <- [0..d-1]
+        ]
+    where
+        n' = fromIntegral . natVal $ Proxy @n
+        d = 2^n'
+
+        swapIdx :: Int -> Int
+        swapIdx x
+            | testBit x a == testBit x b = x
+            | otherwise = x `xor` (bit a .|. bit b)

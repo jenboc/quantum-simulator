@@ -2,6 +2,7 @@ module QuantumSpec.CommonOpsSpec (tests) where
 
 import Test.QuickCheck
 import Data.Complex
+import Data.Maybe (isNothing, isJust)
 
 import TestUtils.ApproxEq
 import TestUtils.Constructors
@@ -20,7 +21,10 @@ tests =
         ("Bell Correctness", property prop_bellCorrectness),
         ("HXH = Z", property prop_hadamardSandwich),
         ("HH = I", property prop_hadamardSquared),
-        ("XYZ = iI", property prop_pauliProduct)
+        ("XYZ = iI", property prop_pauliProduct),
+        ("Invalid swap returns nothing", property prop_invalidSwapIsNothing),
+        ("Valid swap returns just", property prop_validSwapIsJust),
+        ("Swap Correctness", property prop_swapCorrectness)
     ]
 
 e11 :: StateVector 1
@@ -133,3 +137,24 @@ prop_pauliProduct =
     approxLinearOperatorEq
         (composeLinearOperators (composeLinearOperators pauliX pauliY) pauliZ)
         (scaleVector (0 :+ 1) (idOperator @1))
+
+prop_invalidSwapIsNothing :: Bool
+prop_invalidSwapIsNothing =
+    isNothing (swap @1 (-1) 0)
+    && isNothing (swap @1 0 (-1))
+    && isNothing (swap @1 2 0)
+    && isNothing (swap @1 0 2)
+
+prop_validSwapIsJust :: Bool
+prop_validSwapIsJust =
+    isJust (swap @2 0 1)
+    && isJust (swap @2 1 0)
+
+prop_swapCorrectness :: Bool
+prop_swapCorrectness =
+    let
+        v = stateVector @2 [0, 1, 0, 0]
+        expected = stateVector @2 [0, 0, 1, 0]
+    in case (swap @2 0 1) of
+        Nothing -> False
+        Just s -> approxStateVectorEq expected (applyLinearOperator s v)
