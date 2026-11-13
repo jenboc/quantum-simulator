@@ -23,8 +23,6 @@ import Data.List (transpose)
 import Data.Maybe (fromJust)
 import Data.Proxy
 
-import qualified Numeric.LinearAlgebra as LA
-
 import Maths.VectorSpace
 import Maths.StateVector
 
