@@ -1,8 +1,10 @@
 module TestUtils.ApproxEq where
 
+import GHC.TypeNats
 import Data.Complex
 
 import Maths
+import Quantum
 
 type ApproxEq a = a -> a -> Bool
 
@@ -30,3 +32,12 @@ approxLinearOperatorEq x y =
         ys = linOpBasisImage y
     in
         and $ zipWith approxStateVectorEq xs ys
+
+approxUnitaryCircEq :: forall n. KnownNat n => ApproxEq (UnitaryCircuit n)
+approxUnitaryCircEq c1 c2 =
+    let
+        basis = linOpBasisImage $ idOperator @n
+        r1 = map (execCircuit c1) basis
+        r2 = map (execCircuit c2) basis
+    in
+        and $ zipWith approxStateVectorEq r1 r2

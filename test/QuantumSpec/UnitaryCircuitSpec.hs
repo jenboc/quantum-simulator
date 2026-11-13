@@ -11,6 +11,7 @@ import TestUtils.Constructors
 import Maths
 import Quantum.UnitaryCircuit
 import Quantum.CommonOperators
+import Quantum.Helpers (basisVector)
 
 tests :: [(String, Property)]
 tests =
@@ -18,7 +19,14 @@ tests =
         ("Gate operators must be unitary", property prop_gatesMustBeUnitary),
         ("Executing gate applies operator", property prop_execGateAppliesOp),
         ("Executing sequential composes operators", property prop_execSeqComposesOps),
-        ("Executing parallel tensors operators", property prop_execParaTensorsOps)
+        ("Executing parallel tensors operators", property prop_execParaTensorsOps),
+        ("Swap indices mut be in range", property prop_swapMustBeInRange),
+        ("Swap becomes swap operation", property prop_execSwapAppliesSwap),
+        ("Control indices must be in range", property prop_controlMustBeInRange),
+        ("Control type must match length", property prop_controlTypeMustMatchLength),
+        ("Can construct toffoli and CNOT", property prop_constructToffoliAndCnot),
+        ("Control gates prefaced by correct swaps", property prop_controlReordersAsRequired),
+        ("Control gates become controlled operator", property prop_execControlGateControlsOp)
     ]
 
 prop_gatesMustBeUnitary :: LinearOperator 2 -> Bool
@@ -59,3 +67,112 @@ prop_execParaTensorsOps =
     in
         approxStateVectorEq expected
             (execCircuit circ initial)
+
+prop_swapMustBeInRange :: Bool
+prop_swapMustBeInRange =
+    isNothing (mkSwap @2 (-1) 0)
+    && isNothing (mkSwap @2 0 2)
+    && isJust (mkSwap @3 0 2)
+
+prop_execSwapAppliesSwap :: Bool
+prop_execSwapAppliesSwap =
+    let
+        circ = fromJust $ mkSwap @2 0 1
+        initial = fromJust $ basisVector "10"
+        expected = fromJust $ basisVector "01"
+    in
+        approxStateVectorEq expected
+            (execCircuit circ initial)
+
+prop_controlMustBeInRange :: Bool
+prop_controlMustBeInRange =
+    let 
+        op = idOperator @1
+        l = "label"
+    in
+        isNothing (mkControlledGate @2 l [-1, 0] op)
+        && isNothing (mkControlledGate @2 l [0, -1] op)
+        && isNothing (mkControlledGate @2 l [0, 3] op)
+        && isJust (mkControlledGate @2 l [1, 2] op)
+
+prop_controlTypeMustMatchLength :: Bool
+prop_controlTypeMustMatchLength =
+    let
+        op = idOperator @1
+        l = "label"
+    in
+        isNothing (mkControlledGate @2 l [1, 2, 3] op)
+        && isNothing (mkControlledGate @4 l [1, 2, 3] op)
+        && isJust (mkControlledGate @3 l [1, 2, 3] op)
+
+prop_constructToffoliAndCnot :: Bool
+prop_constructToffoliAndCnot =
+    let
+        cnotGate = fromJust . mkGate "CX" $ linearOperator @2
+            [
+                [1, 0, 0, 0],
+                [0, 1, 0, 0],
+                [0, 0, 0, 1],
+                [0, 0, 1, 0]
+            ]
+        toffoliGate = fromJust . mkGate "T" $ linearOperator @3
+            [
+                [1, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 0, 0, 0, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0],
+                [0, 0, 0, 1, 0, 0, 0, 0],
+                [0, 0, 0, 0, 1, 0, 0, 0],
+                [0, 0, 0, 0, 0, 1, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 1],
+                [0, 0, 0, 0, 0, 0, 1, 0]
+            ]
+        pauliX' = linearOperator @1
+            [
+                [0, 1],
+                [1, 0]
+            ]
+        cnotCirc = fromJust $ mkControlledGate @1 "CX2" [0] pauliX'
+        toffCirc = fromJust $ mkControlledGate @2 "T2" [0, 1] pauliX'
+    in
+        approxUnitaryCircEq cnotCirc cnotGate
+        && approxUnitaryCircEq toffCirc toffoliGate
+
+
+prop_controlReordersAsRequired :: Bool
+prop_controlReordersAsRequired =
+    let
+        -- Can we construct Toffoli with controls [0, 2] and operator qubit 1
+        gateRep = fromJust . mkGate "T" $ linearOperator @3
+            [
+                [1, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 0, 0, 0, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0],
+                [0, 0, 0, 1, 0, 0, 0, 0],
+                [0, 0, 0, 0, 1, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 1],
+                [0, 0, 0, 0, 0, 0, 1, 0],
+                [0, 0, 0, 0, 0, 1, 0, 0]
+            ]
+        pauliX' = linearOperator @1
+            [
+                [0, 1],
+                [1, 0]
+            ]
+        circRep = fromJust $ mkControlledGate @2 "T2" [0, 2] pauliX'
+    in
+        approxUnitaryCircEq gateRep circRep        
+
+prop_execControlGateControlsOp :: Bool
+prop_execControlGateControlsOp =
+    let
+        pauliX' = linearOperator @1 [[0, 1], [1, 0]]
+        cnot0 = fromJust $ mkControlledGate @1 "CX0" [0] pauliX'
+        cnot1 = fromJust $ mkControlledGate @1 "CX1" [1] pauliX'
+        b01 = fromJust $ basisVector "01"
+        b10 = fromJust $ basisVector "10"
+        b11 = fromJust $ basisVector "11"
+    in
+        approxStateVectorEq (execCircuit cnot0 b01) b01
+        && approxStateVectorEq (execCircuit cnot0 b10) b11
+        && approxStateVectorEq (execCircuit cnot1 b01) b11
+        && approxStateVectorEq (execCircuit cnot1 b10) b10

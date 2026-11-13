@@ -16,6 +16,7 @@ import GHC.TypeNats
 import Data.Proxy
 import Data.Maybe (fromJust)
 import Data.List (sort)
+import Data.Bits
 
 import Maths
 import Quantum.CommonOperators (swap)
@@ -37,9 +38,10 @@ mkGate label op
 mkParallel :: (KnownNat n, KnownNat m) => UnitaryCircuit n -> UnitaryCircuit m -> UnitaryCircuit (n + m)
 mkParallel = Parallel
 
-mkControlledGate :: forall c k n. (KnownNat c, KnownNat k, KnownNat n) => String -> [Int] -> LinearOperator k -> Maybe (UnitaryCircuit (k + c))
+mkControlledGate :: forall c k. (KnownNat c, KnownNat k) => String -> [Int] -> LinearOperator k -> Maybe (UnitaryCircuit (k + c))
 mkControlledGate label qs op
     | invalidIndices || listMismatch = Nothing
+    | c' == 0 = Nothing
     | otherwise = Just $ ControlledGate @c label (sort qs) op
     where
         k' = fromIntegral . natVal $ Proxy @k
@@ -69,11 +71,15 @@ asLinearOperator (Swap a b) = fromJust $ swap a b
 asLinearOperator (ControlledGate @c _ qs op) = conjugatedControlOp
     where
         c' = fromIntegral . natVal $ Proxy @c
-        swaps =
-            let
-                swapList = reverse [fromJust $ swap @n (qs !! k) k | k <- [0..c']]
-            in
-                foldl1 composeLinearOperators swapList
+        n' = fromIntegral . natVal $ Proxy @n
+        swaps = foldl1 composeLinearOperators $ reverse
+            [
+                fromJust $ swap @n
+                (toBitIndex (qs !! k))
+                (toBitIndex k)
+                | k <- [0..c' - 1]
+            ]
+        toBitIndex q = n' - 1 - q
         controlOp = controlledOperator @c op
         conjugatedControlOp = composeLinearOperators (composeLinearOperators swaps controlOp) swaps
 
