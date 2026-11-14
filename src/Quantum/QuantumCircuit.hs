@@ -1,3 +1,5 @@
+{-# LANGUAGE UndecidableInstances #-}
+
 module Quantum.QuantumCircuit
     (
         QuantumCircuit,
@@ -9,6 +11,7 @@ import GHC.TypeNats
 import Data.Proxy
 
 import Maths
+import Quantum.Circuit
 import Quantum.UnitaryCircuit
 
 data QuantumCircuit (i::Nat) (q::Nat) (c::Nat) where
@@ -51,3 +54,27 @@ mkObservation label op xs
         c' = natVal $ Proxy @c
         xMax = fromIntegral (q' + c')
         outOfRange x = x < 0 || x >= xMax
+
+-- Combination of 2 Quantum Circuits
+instance (c ~ c1 + c2) => SequentialCircuit
+    (QuantumCircuit i q1 c1)
+    (QuantumCircuit q1 q2 c2)
+    (QuantumCircuit i q2 c)
+    where
+        sequential = Sequential
+
+-- UnitaryCircuit is embedded in QuantumCircuit via the UnitarySubcircuit constructor
+-- but we have to give instances in both directions to keep a single function
+instance SequentialCircuit
+    (UnitaryCircuit i)
+    (QuantumCircuit i q c)
+    (QuantumCircuit i q c)
+    where
+        sequential u q = Sequential (UnitarySubcircuit u) q
+
+instance SequentialCircuit
+    (QuantumCircuit i q c)
+    (UnitaryCircuit q)
+    (QuantumCircuit i q c)
+    where
+        sequential q u = Sequential q (UnitarySubcircuit u)

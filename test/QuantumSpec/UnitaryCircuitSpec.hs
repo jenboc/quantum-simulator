@@ -9,6 +9,7 @@ import TestUtils.ApproxEq
 import TestUtils.Constructors
 
 import Maths
+import Quantum.Circuit
 import Quantum.UnitaryCircuit
 import Quantum.CommonOperators
 import Quantum.Helpers (basisVector)
@@ -49,7 +50,7 @@ prop_execSeqComposesOps =
     let
         y = gate "Y" pauliY
         x = gate "X" pauliX
-        circ = y <> x
+        circ = y >>> x
         initial = stateVector @1 [2, 3]
         expected = stateVector @1 [0 :+ 2, 0 :+ (-3)]
     in
@@ -61,7 +62,7 @@ prop_execParaTensorsOps =
     let
         cnotGate = gate "CNOT" cnot
         prepGate = mkParallel (gate "H" hadamard) (gate "I" (idOperator @1))
-        circ = prepGate <> cnotGate
+        circ = prepGate >>> cnotGate
         initial = stateVector @2 [1, 0, 1, 0]
         expected = applyLinearOperator bell initial
     in

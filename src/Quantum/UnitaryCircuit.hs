@@ -16,9 +16,9 @@ import GHC.TypeNats
 import Data.Proxy
 import Data.Maybe (fromJust)
 import Data.List (sort)
-import Data.Bits
 
 import Maths
+import Quantum.Circuit
 import Quantum.CommonOperators (swap)
 import Quantum.Helpers (controlledOperator)
 
@@ -62,6 +62,9 @@ instance Semigroup (UnitaryCircuit n) where
 instance KnownNat n => Monoid (UnitaryCircuit n) where
     mempty = Gate "I" idOperator
 
+instance SequentialCircuit (UnitaryCircuit n) (UnitaryCircuit n) (UnitaryCircuit n) where
+    sequential = (<>)
+
 -- Parse the circuit as a single linear operator
 asLinearOperator :: forall n. KnownNat n => UnitaryCircuit n -> LinearOperator n
 asLinearOperator (Gate _ op) = op
@@ -88,5 +91,5 @@ instance KnownNat n => Eq (UnitaryCircuit n) where
     a == b = (asLinearOperator a) == (asLinearOperator b)
 
 -- Execute a circuit
-execCircuit :: KnownNat n => UnitaryCircuit n -> StateVector n -> StateVector n
-execCircuit c v = applyLinearOperator (asLinearOperator c) v
+instance KnownNat n => ExecutableCircuit (UnitaryCircuit n) (StateVector n) (StateVector n) where
+    execCircuit c v = applyLinearOperator (asLinearOperator c) v

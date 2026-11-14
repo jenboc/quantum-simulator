@@ -69,6 +69,7 @@ library
                       Quantum.Helpers
                       Quantum.Measurement
                       Quantum.CommonOperators
+                      Quantum.Circuit
                       Quantum.UnitaryCircuit
                       Quantum.QuantumCircuit
 
