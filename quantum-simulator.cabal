@@ -70,6 +70,7 @@ library
                       Quantum.Measurement
                       Quantum.CommonOperators
                       Quantum.UnitaryCircuit
+                      Quantum.QuantumCircuit
 
     -- Modules included in this library but not exported.
     -- other-modules:
@@ -106,6 +107,7 @@ test-suite quantum-simulator-test
                    MathsSpec.TensorProductSpec
                    MathsSpec.InnerProductSpaceSpec
                    MathsSpec.EigenSpec
+                   QuantumSpec.QuantumCircuitSpec
                    QuantumSpec.UnitaryCircuitSpec
                    QuantumSpec.HelpersSpec
                    QuantumSpec.MeasurementSpec
