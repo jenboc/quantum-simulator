@@ -20,8 +20,27 @@ tol :: Double
 tol = 1e-12
 
 -- Each outcome is (probability, post-measurement state)
-type MeasurementResult (n::Nat) = [(Double, StateVector n)]
+data MeasurementOutcome (n::Nat) = MeasurementOutcome
+    {
+        probability :: Double,
+        outcome :: [Int],
+        resultingState :: StateVector n
+    }
+type MeasurementResult (n::Nat) = [MeasurementOutcome n]
 
+-- Measure wrt. standard basis
+stdMeasure :: forall n. KnownNat n => StateVector n -> MeasurementResult n
+stdMeasure _ = []
+
+-- Measure wrt. the eigenbasis of a hermitian linear operator
+obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (MeasurementResult n)
+obsMeasure op v
+    | not (isHermitian op) = Left "Operator is not hermitian"
+    | otherwise = case findEigenbasis tol op of
+        Left x -> Left x
+        Right partitioned -> Right []
+
+{-
 -- StateVector is Nothing if probability is ~0
 normaliseResult :: KnownNat n => [(Double, Maybe (StateVector n))] -> MeasurementResult n
 normaliseResult = sortOutcomes . dropNothing
@@ -72,3 +91,4 @@ obsMeasure op v
     | otherwise = case findEigenbasis tol op of
         Left x -> Left x
         Right partitioned -> Right . projectMeasure (map eigenvectors partitioned) $ cleanVector v
+-}
