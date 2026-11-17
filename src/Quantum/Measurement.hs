@@ -3,7 +3,6 @@ module Quantum.Measurement
         MeasurementOutcome(..),
         MeasurementResult,
         stdMeasure,
-        stdMeasureAll,
         obsMeasure
     ) where
 
@@ -36,6 +35,7 @@ cleanVector :: KnownNat n => StateVector n -> StateVector n
 cleanVector = removeGlobalPhase . normaliseVector
 
 -- Measure wrt. standard basis
+-- TODO: Implement actual algorithm
 stdMeasure :: forall n. KnownNat n => [Int] -> StateVector n -> Either String (MeasurementResult n)
 stdMeasure is v
     | length is == 0 = Right [MeasurementOutcome 1.0 [] v]
@@ -45,14 +45,6 @@ stdMeasure is v
     where
         n' = fromIntegral . natVal $ Proxy @n
         anyInvalidIndices = any (\i -> i < 0 || i >= n')
-
-stdMeasureAll :: forall n. KnownNat n => StateVector n -> Either String (MeasurementResult n)
-stdMeasureAll v =
-    let
-        n' = fromIntegral . natVal $ Proxy @n
-        is = [0..(n'-1)]
-    in
-        stdMeasure is v
 
 -- Measure wrt. the eigenbasis of a hermitian linear operator
 obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (MeasurementResult n)
