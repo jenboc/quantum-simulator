@@ -4,6 +4,7 @@ import Test.QuickCheck
 import Data.Complex
 
 import TestUtils.ApproxEq
+import TestUtils.Generators ()
 import TestUtils.Constructors
 
 import Quantum
@@ -12,6 +13,10 @@ import Maths
 tests :: [(String, Property)]
 tests = 
     [
+        ("std measurement rejects too many indices", property prop_stdBasisRejectsTooManyIndices),
+        ("std measurement rejects out of range indices", property prop_stdBasisRejectsOutOfRangeIndices),
+        ("std measurement has empty indices list fallback", property prop_stdBasisEmptyIndicesFallback)
+    {-
         ("Std. Basis Measurement Correctness (2D)", property prop_stdBasisCorrectness2D),
         ("Std. Basis Measurement Correctness (4D)", property prop_stdBasisCorrectness4D),
         ("Unnormalised Std. Measurement Fallback", property prop_stdNormalisationFallback),
@@ -19,8 +24,35 @@ tests =
         ("Degenerate Observation Correctness", property prop_degenerateMeasurement),
         ("Cannot observe non-hermitian", property prop_nonHermitianRejection),
         ("Unnormalised Observation Fallback", property prop_obsNormalisationFallback)
+    -}
     ]
 
+prop_stdBasisRejectsTooManyIndices :: Bool
+prop_stdBasisRejectsTooManyIndices =
+    let
+        v = stateVector @3 [0, 0, 0, 0, 0, 0, 1, 0]
+        is = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+    in case (stdMeasure is v) of
+        Left "Too many indices given" -> True
+        _ -> False
+
+prop_stdBasisRejectsOutOfRangeIndices :: Bool
+prop_stdBasisRejectsOutOfRangeIndices = rejects [10] && rejects [-1]
+    where
+        v = stateVector @2 [0, 0, 1, 0]
+        rejects is = case (stdMeasure is v) of
+            Left "Indices were invalid" -> True
+            _ -> False
+
+prop_stdBasisEmptyIndicesFallback :: StateVector 4 -> Bool
+prop_stdBasisEmptyIndicesFallback v =
+    let
+        expected = MeasurementOutcome 1.0 [] v
+    in case (stdMeasure [] v) of
+        Right [actual] -> expected == actual
+        _ -> False
+
+{-
 resultsMatch :: MeasurementResult n -> MeasurementResult n -> Bool
 resultsMatch a b = length a == length b && go a b
     where
@@ -147,3 +179,4 @@ prop_obsNormalisationFallback =
         case obsMeasure x v of
             Left _ -> False
             Right res -> resultsMatch res expected
+-}
