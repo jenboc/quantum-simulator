@@ -6,7 +6,9 @@ import qualified MathsSpec.StateVectorSpec as SV
 import qualified MathsSpec.LinearOperatorSpec as LO
 import qualified MathsSpec.TensorProductSpec as TP
 import qualified MathsSpec.EigenSpec as E
-import qualified QuantumSpec.CircuitSpec as C
+import qualified QuantumSpec.UnitaryCircuitSpec as UC
+import qualified QuantumSpec.QuantumCircuitSpec as QC
+import qualified QuantumSpec.CommonOpsSpec as CO
 import qualified QuantumSpec.HelpersSpec as H
 import qualified QuantumSpec.MeasurementSpec as M
 
@@ -17,9 +19,11 @@ allTests =
         ("Linear Operator", LO.tests),
         ("Tensor Products", TP.tests),
         ("Eigenspaces", E.tests),
-        ("Circuit", C.tests),
+        ("Common Operators", CO.tests),
         ("Helpers", H.tests),
-        ("Measurement", M.tests)
+        ("Measurement", M.tests),
+        ("Unitary Circuits", UC.tests),
+        ("Quantum Circuit", QC.tests)
     ]
 
 main :: IO ()

@@ -1,10 +1,15 @@
+{-# OPTIONS_GHC -fplugin GHC.TypeLits.Normalise
+                -fplugin GHC.TypeLits.KnownNat.Solver #-}
+
 module Quantum.Helpers where
 
 import Control.Monad
 import GHC.TypeNats
 import Data.Proxy
+import Data.Maybe (fromJust)
+import Data.Complex
 
-import Maths.StateVector
+import Maths
 
 -- Basis Vector Helpers
 basisVector :: forall n. KnownNat n => String -> Maybe (StateVector n)
@@ -18,3 +23,29 @@ basisVector s = let n' = (fromIntegral $ natVal $ Proxy @n) in
         step acc '0' = Just (2 * acc)
         step acc '1' = Just (2 * acc + 1)
         step _ _ = Nothing
+
+-- Controlled Operator (C^n-U where U acts on q qubits)
+controlledOperator :: forall n q. (KnownNat n, KnownNat q) => LinearOperator q -> (LinearOperator (n + q))
+controlledOperator op = fromJust . mkLinearOperator $ map (fromJust . mkStateVector) matrixTransp
+    where
+        d :: Int
+        d = 2^(natVal $ Proxy @q)
+
+        k :: Int
+        k = 2^(natVal $ Proxy @n)
+
+        finalDim :: Int
+        finalDim = d * k
+
+        matrixTransp :: [[Complex Double]] 
+        matrixTransp = [[entry i j | j <- [0..finalDim - 1]] | i <- [0..finalDim - 1]]
+
+        images :: [StateVector q]
+        images = linOpBasisImage op
+
+        entry :: Int -> Int -> Complex Double
+        entry i j
+            | i `div` d == k - 1 && j `div` d == k - 1
+                = stateComponents (images !! (i `mod` d)) !! (j `mod` d)
+            | i == j = 1
+            | otherwise = 0

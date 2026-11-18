@@ -23,8 +23,6 @@ import Data.List (transpose)
 import Data.Maybe (fromJust)
 import Data.Proxy
 
-import qualified Numeric.LinearAlgebra as LA
-
 import Maths.VectorSpace
 import Maths.StateVector
 
@@ -83,7 +81,7 @@ liftOperator
   :: forall k r m. (KnownNat k, KnownNat r, KnownNat m)
   => LinearOperator m -> LinearOperator (k + m + r)
 liftOperator u =
-  tensorOps (tensorOps (idOperator @k) u) (idOperator @r)
+    tensorOps (tensorOps (idOperator @k) u) (idOperator @r)
 
 -- Check properties of a linear operator
 conjTranspose :: forall n. KnownNat n => LinearOperator n -> LinearOperator n

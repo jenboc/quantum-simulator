@@ -6,9 +6,9 @@ import Data.Complex
 
 import TestUtils.ApproxEq
 import TestUtils.Generators ()
+import TestUtils.Constructors (linearOperator)
 
 import Maths
-import Quantum.Circuit
 import Data.List (sort)
 
 tests :: [(String, Property)]
@@ -23,6 +23,13 @@ tests =
 
 tol :: Double
 tol = 1e-10
+
+pauliZ :: LinearOperator 1
+pauliZ = linearOperator
+    [
+        [1, 0],
+        [0, -1]
+    ]
 
 prop_negativeTolRejected :: Property
 prop_negativeTolRejected = case findEigenbasis (-1) pauliZ of

@@ -66,9 +66,12 @@ library
                       Maths.Eigen
 
                       Quantum
-                      Quantum.Circuit
                       Quantum.Helpers
                       Quantum.Measurement
+                      Quantum.CommonOperators
+                      Quantum.Circuit
+                      Quantum.UnitaryCircuit
+                      Quantum.QuantumCircuit
 
     -- Modules included in this library but not exported.
     -- other-modules:
@@ -79,6 +82,8 @@ library
     -- Other library packages from which modules are imported.
     build-depends:    base ^>=4.20.2.0,
                       hmatrix,
+                      containers,
+                      random,
                       ghc-typelits-knownnat,
                       ghc-typelits-natnormalise
 
@@ -105,9 +110,11 @@ test-suite quantum-simulator-test
                    MathsSpec.TensorProductSpec
                    MathsSpec.InnerProductSpaceSpec
                    MathsSpec.EigenSpec
-                   QuantumSpec.CircuitSpec
+                   QuantumSpec.QuantumCircuitSpec
+                   QuantumSpec.UnitaryCircuitSpec
                    QuantumSpec.HelpersSpec
                    QuantumSpec.MeasurementSpec
+                   QuantumSpec.CommonOpsSpec
 
     -- LANGUAGE extensions used by modules in this package.
     -- other-extensions:
@@ -125,4 +132,5 @@ test-suite quantum-simulator-test
     build-depends:
         base ^>=4.20.2.0,
         quantum-simulator,
-        QuickCheck
+        QuickCheck,
+        containers
