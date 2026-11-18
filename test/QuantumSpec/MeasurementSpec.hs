@@ -3,7 +3,8 @@ module QuantumSpec.MeasurementSpec (tests) where
 import Test.QuickCheck
 import Data.Complex
 import GHC.TypeNats
-import Data.List (nub, sortBy)
+import Data.List (nub, sortBy, elemIndex)
+import Data.Maybe (fromJust)
 
 import TestUtils.ApproxEq
 import TestUtils.Generators ()
@@ -19,7 +20,11 @@ tests =
         ("std measurement rejects out of range indices", property prop_stdBasisRejectsOutOfRangeIndices),
         ("std measurement has empty indices list fallback", property prop_stdBasisEmptyIndicesFallback),
         ("std measurement has duplicate indices fallback", property prop_stdBasisDuplicateIndicesFallback),
-        ("std measurement return values are valid", prop_stdBasisReturnsAreValid)
+        ("std measurement return values are valid", prop_stdBasisReturnsAreValid),
+        ("std measurement 1 qubit correctness", property prop_stdBasisCorrectness1Qubit),
+        ("std measurement 2 qubit correctness", property prop_stdBasisCorrectness2Qubits),
+        ("std measurement ordering doesn't matter", prop_stdBasisOrderingInvariant)
+
     {-
         ("Std. Basis Measurement Correctness (2D)", property prop_stdBasisCorrectness2D),
         ("Std. Basis Measurement Correctness (4D)", property prop_stdBasisCorrectness4D),
@@ -119,6 +124,82 @@ prop_stdBasisReturnsAreValid =
         noDuplicateOutcomes :: KnownNat n => MeasurementResult n -> Bool
         noDuplicateOutcomes outcomes = noDuplicates outcomes
             && noDuplicates (map outcome outcomes)
+
+prop_stdBasisCorrectness1Qubit :: Bool
+prop_stdBasisCorrectness1Qubit =
+    let
+        invRoot5 = 1 / (sqrt 5)
+        invRoot3 = 1 / (sqrt 3)
+        invRoot2 = 1 / (sqrt 2)
+        v = scaleVector invRoot5 $
+            stateVector @3 [1, 0 :+ 1, 1, 0, 1, 0 :+ 1, 0, 0]
+        expected =
+            [
+                MeasurementOutcome
+                    0.6
+                    [0]
+                    (scaleVector invRoot3 $ stateVector @3 [1, 0, 1, 0, 1, 0, 0, 0]),
+                MeasurementOutcome
+                    0.4
+                    [1]
+                    (scaleVector invRoot2 $ stateVector @3 [0, 0 :+ 1, 0, 0, 0, 0 :+ 1, 0, 0])
+            ]
+    in case (stdMeasure [0] v) of
+        Left _ -> False
+        Right res -> approxMeasurementResultEq expected res
+
+prop_stdBasisCorrectness2Qubits :: Bool
+prop_stdBasisCorrectness2Qubits =
+    let
+        invRoot5 = 1 / sqrt 5
+        invRoot2 = 1 / sqrt 2
+        v = scaleVector invRoot5 $
+            stateVector @3 [1, 0 :+ 1, 1, 0, 1, 0 :+ 1, 0, 0]
+        expected =
+            [
+                MeasurementOutcome
+                    0.4
+                    [0, 0]
+                    (scaleVector invRoot2 $
+                        stateVector @3 [1, 0, 0, 0, 1, 0, 0, 0]),
+                MeasurementOutcome
+                    0.4
+                    [1, 0]
+                    (scaleVector invRoot2 $
+                        stateVector @3 [0, 0 :+ 1, 0, 0, 0, 0 :+ 1, 0, 0]),
+                MeasurementOutcome
+                    0.2
+                    [0, 1]
+                    (stateVector @3 [0, 0, 1, 0, 0, 0, 0, 0])
+            ]
+    in case stdMeasure [0, 1] v of
+        Left _ -> False
+        Right res -> approxMeasurementResultEq res expected        
+
+prop_stdBasisOrderingInvariant :: Property
+prop_stdBasisOrderingInvariant =
+    forAll genOrderingCase $ \(v, is, permuted) ->
+        let
+            reorderOutcome (MeasurementOutcome p o s) =
+                MeasurementOutcome
+                    p
+                    [o !! fromJust (elemIndex i is) | i <- permuted]
+                    s
+            reorderResult = map reorderOutcome
+        in case (stdMeasure is v, stdMeasure permuted v) of
+            (Right r1, Right r2) ->
+                counterexample
+                    ("Original Indices: " ++ show is ++ "\nPermuted Indices: " ++ show permuted)
+                    (approxMeasurementResultEq (reorderResult r1) r2)
+            _ -> counterexample "Failed Measurement" False
+    where
+        genOrderingCase :: Gen (StateVector 4, [Int], [Int])
+        genOrderingCase = do
+            v <- arbitrary
+            k <- choose (2, 4)
+            indices <- take k <$> shuffle [0..3]
+            permuted <- shuffle indices
+            return (v, indices, permuted)
 
 {-
 resultsMatch :: MeasurementResult n -> MeasurementResult n -> Bool

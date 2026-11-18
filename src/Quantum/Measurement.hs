@@ -91,7 +91,7 @@ stdMeasure uncleanIs uncleanV
         -- Project to resulting states
         projState :: [Int] -> StateVector n
         projState outcome =
-            cleanVector . fromJust $ mkStateVector [
+            normaliseVector . fromJust $ mkStateVector [
                 if extractBits idx == outcome
                     then amp
                     else 0
