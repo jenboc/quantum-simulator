@@ -65,3 +65,9 @@ approxUnitaryCircEq c1 c2 =
         r2 = map (execCircuit c2) basis
     in
         and $ zipWith approxStateVectorEq r1 r2
+
+approxCircuitResEq :: forall n. KnownNat n => ApproxEq (CircuitResult n)
+approxCircuitResEq (CircuitResult s1 b1 o1) (CircuitResult s2 b2 o2) =
+    approxStateVectorEq s1 s2
+    && and (zipWith (==) b1 b2)
+    && and (zipWith approxComplexEq o1 o2)

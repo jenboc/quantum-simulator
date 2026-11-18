@@ -16,4 +16,4 @@ class SequentialCircuit a b c | a b -> c where
 
 (>>>) :: SequentialCircuit a b c => a -> b -> c
 (>>>) = sequential
-infix 1 >>>
+infixl 1 >>>

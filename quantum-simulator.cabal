@@ -132,4 +132,5 @@ test-suite quantum-simulator-test
     build-depends:
         base ^>=4.20.2.0,
         quantum-simulator,
-        QuickCheck
+        QuickCheck,
+        containers

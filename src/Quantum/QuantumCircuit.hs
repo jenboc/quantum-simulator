@@ -5,6 +5,7 @@
 module Quantum.QuantumCircuit
     (
         QuantumCircuit,
+        CircuitResult(..),
         mkStdMeasurement,
         mkObservation
     ) where
@@ -12,6 +13,7 @@ module Quantum.QuantumCircuit
 import GHC.TypeNats
 import Data.Proxy
 import Data.Complex
+import Data.List (nub)
 import System.Random (randomRIO)
 
 import Maths
@@ -49,8 +51,8 @@ data CircuitResult (n::Nat) = CircuitResult
 
 mkStdMeasurement :: forall n. KnownNat n => [Int] -> Maybe (QuantumCircuit n)
 mkStdMeasurement is
-    | any (\idx -> idx < 0 || idx >= n) is = Nothing
-    | otherwise = Just $ StandardMeasurement is
+    | null is || any (\idx -> idx < 0 || idx >= n) is = Nothing
+    | otherwise = Just $ StandardMeasurement (nub is)
     where
         n = fromIntegral . natVal $ Proxy @n
 
