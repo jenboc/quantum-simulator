@@ -23,7 +23,10 @@ tests =
         ("std measurement return values are valid", prop_stdBasisReturnsAreValid),
         ("std measurement 1 qubit correctness", property prop_stdBasisCorrectness1Qubit),
         ("std measurement 2 qubit correctness", property prop_stdBasisCorrectness2Qubits),
-        ("std measurement ordering doesn't matter", prop_stdBasisOrderingInvariant)
+        ("std measurement ordering doesn't matter", prop_stdBasisOrderingInvariant),
+        ("std measurement phase and length doesn't matter", property prop_stdBasisMagAndPhaseInvariant),
+
+        ("observation measurement rejects non-hermitian operators", property prop_obsRejectsNonHermitian)
 
     {-
         ("Std. Basis Measurement Correctness (2D)", property prop_stdBasisCorrectness2D),
@@ -200,6 +203,25 @@ prop_stdBasisOrderingInvariant =
             indices <- take k <$> shuffle [0..3]
             permuted <- shuffle indices
             return (v, indices, permuted)
+
+prop_stdBasisMagAndPhaseInvariant :: Bool
+prop_stdBasisMagAndPhaseInvariant =
+    let
+        u = stateVector @3 [0 :+ 1, 0 :+ 1, 0 :+ 1, 0, 0 :+ 1, 0 :+ 1, 0, 0]
+        v = scaleVector (1 / sqrt 5) $ stateVector @3 [1, 1, 1, 0, 1, 1, 0, 0]
+        qs = [0, 1]
+    in case (stdMeasure qs u, stdMeasure qs v) of
+        (Right r1, Right r2) -> approxMeasurementResultEq r1 r2
+        _ -> False
+
+prop_obsRejectsNonHermitian :: Bool
+prop_obsRejectsNonHermitian =
+    let
+        m = linearOperator @1 [[0 :+ 1, 0], [0, 0 :+ 1]]
+        v = stateVector @1 [0, 1]
+    in case obsMeasure m v of
+        Left "Operator is not hermitian" -> True
+        _ -> False
 
 {-
 resultsMatch :: MeasurementResult n -> MeasurementResult n -> Bool

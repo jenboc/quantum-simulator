@@ -136,20 +136,6 @@ projectMeasure blocks v = normaliseResult $ map outcome blocks
                     then (p, Nothing)
                     else (p, Just (scaleVector (1 / sqrt p :+ 0) proj))
 
--- Measure wrt. std. computational basis
-stdMeasure :: forall n. KnownNat n => StateVector n -> MeasurementResult n
-stdMeasure v =
-    let
-        nq = fromIntegral (natVal $ Proxy @n)
-        bits i = [if testBit i k then '1' else '0' | k <- [nq - 1, nq - 2 .. 0]]
-        v' = cleanVector v
-    in
-        normaliseResult [
-            (p, if p < tol then Nothing else basisVector @n (bits i))
-            | (i, a) <- zip [0::Int ..] (stateComponents v'),
-              let p = magnitude a^(2::Int)
-        ]
-
 -- Measure wrt. an observable
 -- Recall that observables are just Hermitian Operators on the Hilbert Space
 obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (MeasurementResult n)
