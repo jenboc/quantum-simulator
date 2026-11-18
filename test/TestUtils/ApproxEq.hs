@@ -33,7 +33,7 @@ approxLinearOperatorEq x y =
     in
         and $ zipWith approxStateVectorEq xs ys
 
-approxMeasurementResultEq :: forall n. KnownNat n => ApproxEq (MeasurementResult n)
+approxMeasurementResultEq :: forall n a. (Eq a, KnownNat n) => ApproxEq (MeasurementResult a n)
 approxMeasurementResultEq a b = length a == length b && go a b
     where
         go gs [] = null gs

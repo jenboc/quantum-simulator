@@ -2,6 +2,13 @@ module Quantum.Measurement
     (
         MeasurementOutcome(..),
         MeasurementResult,
+
+        StdBasisMeasurementOutcome,
+        StdBasisMeasurementResult,
+
+        ObservationMeasurementOutcome,
+        ObservationMeasurementResult,
+
         stdMeasure,
         obsMeasure
     ) where
@@ -11,12 +18,10 @@ import Data.Complex
 import Data.Proxy
 import Data.Bits (Bits(testBit))
 import Data.List (sortBy, nub)
-import Data.Maybe (fromJust)
-import Data.Ord
+import Data.Maybe (fromJust, catMaybes)
 
 import qualified Data.Map as M
 
-import Quantum.Helpers
 import Maths
 
 -- Tolerance for double comparison
@@ -24,14 +29,22 @@ tol :: Double
 tol = 1e-12
 
 -- Each outcome is (probability, post-measurement state)
-data MeasurementOutcome (n::Nat) = MeasurementOutcome
+data MeasurementOutcome a (n::Nat) = MeasurementOutcome
     {
         probability :: Double,
-        outcome :: [Int],
+        outcome :: a,
         resultingState :: StateVector n
     }
     deriving (Show, Eq)
-type MeasurementResult (n::Nat) = [MeasurementOutcome n]
+type MeasurementResult a (n::Nat) = [MeasurementOutcome a n]
+
+-- Outcomes are the values of the measured bits
+type StdBasisMeasurementOutcome (n::Nat) = MeasurementOutcome [Int] n
+type StdBasisMeasurementResult (n::Nat) = MeasurementResult [Int] n
+
+-- Outcomes are the eigenvalues
+type ObservationMeasurementOutcome (n::Nat) = MeasurementOutcome (Complex Double) n
+type ObservationMeasurementResult (n::Nat) = MeasurementResult (Complex Double) n
 
 -- StateVectors must be normalised and be without global phase
 cleanVector :: KnownNat n => StateVector n -> StateVector n
@@ -39,12 +52,12 @@ cleanVector = removeGlobalPhase . normaliseVector
 
 -- Returned MeasurementResults must only contain outcomes with non-zero probability
 -- and they should be sorted
-cleanResult :: KnownNat n => MeasurementResult n -> MeasurementResult n
+cleanResult :: KnownNat n => MeasurementResult a n -> MeasurementResult a n
 cleanResult rs = sortBy (\a b -> compare (probability a) (probability b)) $
     filter (\o -> probability o > tol) rs
 
 -- Measure wrt. standard basis
-stdMeasure :: forall n. KnownNat n => [Int] -> StateVector n -> Either String (MeasurementResult n)
+stdMeasure :: forall n. KnownNat n => [Int] -> StateVector n -> Either String (StdBasisMeasurementResult n)
 stdMeasure uncleanIs uncleanV
     | m == 0 = Right [MeasurementOutcome 1.0 [] v]
     | m > n' = Left "Too many indices given"
@@ -65,10 +78,10 @@ stdMeasure uncleanIs uncleanV
         extractBits idx = map (\i -> if testBit idx i then 1 else 0) is
 
         -- Construct MeasurementResult n from calculated probability map
-        mkResult :: M.Map [Int] Double -> MeasurementResult n
+        mkResult :: M.Map [Int] Double -> StdBasisMeasurementResult n
         mkResult = map snd . M.toList . M.mapWithKey mkOutcome . M.filter (> 0)
 
-        mkOutcome :: [Int] -> Double -> MeasurementOutcome n
+        mkOutcome :: [Int] -> Double -> StdBasisMeasurementOutcome n
         mkOutcome o p = MeasurementOutcome
             {
                 probability = p,
@@ -98,50 +111,26 @@ stdMeasure uncleanIs uncleanV
                 | (idx, amp) <- zip [0..] (stateComponents v)
             ]
 
-
 -- Measure wrt. the eigenbasis of a hermitian linear operator
-obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (MeasurementResult n)
-obsMeasure op v
+obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (ObservationMeasurementResult n)
+obsMeasure op uncleanV
     | not (isHermitian op) = Left "Operator is not hermitian"
     | otherwise = case findEigenbasis tol op of
         Left x -> Left x
-        Right partitioned -> Right []
-
-{-
--- StateVector is Nothing if probability is ~0
-normaliseResult :: KnownNat n => [(Double, Maybe (StateVector n))] -> MeasurementResult n
-normaliseResult = sortOutcomes . dropNothing
+        Right partitioned -> Right . cleanResult $ projMeasure partitioned
     where
-        dropNothing :: [(Double, Maybe (StateVector n))] -> MeasurementResult n
-        dropNothing xs = [(a, b) | (a, Just b) <- xs]
+        v = cleanVector uncleanV
 
-        sortOutcomes :: MeasurementResult n -> MeasurementResult n
-        sortOutcomes = sortBy (comparing (Down . fst) <> comparing (map realPart . stateComponents . snd))
+        projMeasure :: PartitionedEigenbasis n -> ObservationMeasurementResult n
+        projMeasure = catMaybes . map outcome 
 
--- StateVectors must be normalised and without global phase
-cleanVector :: KnownNat n => StateVector n -> StateVector n
-cleanVector = removeGlobalPhase . normaliseVector
-
--- Measure a vector against a partition of an orthonormal basis
-projectMeasure :: KnownNat n => [[StateVector n]] -> StateVector n -> MeasurementResult n
-projectMeasure blocks v = normaliseResult $ map outcome blocks
-    where
-        outcome block =
+        outcome :: Eigenspace n -> Maybe (ObservationMeasurementOutcome n)
+        outcome (Eigenspace val vecs) =
             let
-                amps = [(innerProduct b v, b) | b <- block]
+                amps = [(innerProduct u v, u) | u <- vecs]
                 p = sum [(magnitude a)^(2::Int) | (a, _) <- amps]
                 proj = foldr addVectors zeroVector [scaleVector a b | (a, b) <- amps]
             in
                 if p < tol
-                    then (p, Nothing)
-                    else (p, Just (scaleVector (1 / sqrt p :+ 0) proj))
-
--- Measure wrt. an observable
--- Recall that observables are just Hermitian Operators on the Hilbert Space
-obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (MeasurementResult n)
-obsMeasure op v
-    | not (isHermitian op) = Left "Operator is not hermitian"
-    | otherwise = case findEigenbasis tol op of
-        Left x -> Left x
-        Right partitioned -> Right . projectMeasure (map eigenvectors partitioned) $ cleanVector v
--}
+                    then Nothing
+                    else Just $ MeasurementOutcome p val (normaliseVector proj)

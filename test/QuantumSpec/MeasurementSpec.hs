@@ -102,7 +102,7 @@ prop_stdBasisReturnsAreValid =
         -- A single measurement outcome is valid if its probability is in (0, 1]
         -- and its associated outcome vector is normalised
         -- and its associated classical outcome is valid
-        validMeasurementOutcome :: KnownNat n => Int -> MeasurementOutcome n -> Bool
+        validMeasurementOutcome :: KnownNat n => Int -> StdBasisMeasurementOutcome n -> Bool
         validMeasurementOutcome m o =
             let
                 p = probability o
@@ -124,7 +124,7 @@ prop_stdBasisReturnsAreValid =
         noDuplicates :: Eq a => [a] -> Bool
         noDuplicates xs = length xs == length (nub xs)
         
-        noDuplicateOutcomes :: KnownNat n => MeasurementResult n -> Bool
+        noDuplicateOutcomes :: KnownNat n => StdBasisMeasurementResult n -> Bool
         noDuplicateOutcomes outcomes = noDuplicates outcomes
             && noDuplicates (map outcome outcomes)
 
@@ -224,7 +224,7 @@ prop_obsRejectsNonHermitian =
         _ -> False
 
 {-
-resultsMatch :: MeasurementResult n -> MeasurementResult n -> Bool
+resultsMatch :: StdBasisMeasurementResult n -> MeasurementResult n -> Bool
 resultsMatch a b = length a == length b && go a b
     where
         go gs [] = null gs
