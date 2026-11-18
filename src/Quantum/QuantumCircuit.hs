@@ -17,84 +17,74 @@ import Maths
 import Quantum.Circuit
 import Quantum.UnitaryCircuit
 
-data QuantumCircuit (i::Nat) (q::Nat) (c::Nat) where
+data QuantumCircuit (n::Nat) where
     -- A unitary subcircuit ONLY outputs qubits
-    UnitarySubcircuit :: UnitaryCircuit n -> QuantumCircuit n n 0
+    UnitarySubcircuit :: UnitaryCircuit n -> QuantumCircuit n
     
     -- A standard measurement collapses a single qubit
-    StandardMeasurement :: (KnownNat q, KnownNat c) => Int -> QuantumCircuit (q + c) (q - 1) (c + 1)
+    StandardMeasurement :: [Int] -> QuantumCircuit n
 
     -- An observation is a measurement based upon the eigenbasis of a linear operator
     Observation 
-        :: (KnownNat q, KnownNat c, KnownNat n)
+        :: (KnownNat n, KnownNat q)
         => String
-        -> LinearOperator n 
-        -> [Int] 
-        -> QuantumCircuit (q + c) (q - n) (c + n)
+        -> LinearOperator q
+        -> QuantumCircuit n
    
     -- Combine the above blocks
     Sequential 
-        :: (KnownNat i, KnownNat q1, KnownNat c1, KnownNat q2, KnownNat c2)
-        => QuantumCircuit i q1 c1
-        -> QuantumCircuit q1 q2 c2
-        -> QuantumCircuit i q2 (c1 + c2)
+        :: KnownNat n
+        => QuantumCircuit n
+        -> QuantumCircuit n
+        -> QuantumCircuit n
 
-mkStdMeasurement :: forall q c. (KnownNat q, KnownNat c) => Int -> Maybe (QuantumCircuit (q + c) (q - 1) (c + 1))
-mkStdMeasurement idx
-    | idx < 0 || idx >= n = Nothing
-    | otherwise = Just $ StandardMeasurement idx
+mkStdMeasurement :: forall n. KnownNat n => [Int] -> Maybe (QuantumCircuit n)
+mkStdMeasurement is
+    | any (\idx -> idx < 0 || idx >= n) is = Nothing
+    | otherwise = Just $ StandardMeasurement is
     where
-        q' = natVal $ Proxy @q
-        c' = natVal $ Proxy @c
-        n = fromIntegral (q' + c')
+        n = fromIntegral . natVal $ Proxy @n
 
 mkObservation
-    :: forall q c n. (KnownNat q, KnownNat c, KnownNat n)
+    :: forall q c n. (KnownNat q, KnownNat n)
     => String
-    -> LinearOperator n
-    -> [Int]
-    -> Maybe (QuantumCircuit (q + c) (q - n) (c + n))
-mkObservation label op xs
-    | length xs /= n' || any outOfRange xs || not (isHermitian op) = Nothing
-    | otherwise = Just (Observation label op xs)
-    where
-        n' = fromIntegral (natVal $ Proxy @n)
-        q' = natVal $ Proxy @q
-        c' = natVal $ Proxy @c
-        xMax = fromIntegral (q' + c')
-        outOfRange x = x < 0 || x >= xMax
+    -> LinearOperator q
+    -> Maybe (QuantumCircuit n)
+mkObservation label op
+    | not (isHermitian op) = Nothing
+    | otherwise = Just (Observation label op)
 
 -- Combination of 2 Quantum Circuits
-instance (KnownNat i, KnownNat q1, KnownNat q2, KnownNat c1, KnownNat c2, c ~ c1 + c2) => SequentialCircuit
-    (QuantumCircuit i q1 c1)
-    (QuantumCircuit q1 q2 c2)
-    (QuantumCircuit i q2 c)
+instance KnownNat n => SequentialCircuit
+    (QuantumCircuit n)
+    (QuantumCircuit n)
+    (QuantumCircuit n)
     where
         sequential = Sequential
 
 -- UnitaryCircuit is embedded in QuantumCircuit via the UnitarySubcircuit constructor
 -- but we have to give instances in both directions to keep a single function
-instance (KnownNat i, KnownNat q, KnownNat c) => SequentialCircuit
-    (UnitaryCircuit i)
-    (QuantumCircuit i q c)
-    (QuantumCircuit i q c)
+instance KnownNat n => SequentialCircuit
+    (UnitaryCircuit n)
+    (QuantumCircuit n)
+    (QuantumCircuit n)
     where
         sequential u q = Sequential (UnitarySubcircuit u) q
 
-instance (KnownNat i, KnownNat q, KnownNat c) => SequentialCircuit
-    (QuantumCircuit i q c)
-    (UnitaryCircuit q)
-    (QuantumCircuit i q c)
+instance KnownNat n => SequentialCircuit
+    (QuantumCircuit n)
+    (UnitaryCircuit n)
+    (QuantumCircuit n)
     where
         sequential q u = Sequential q (UnitarySubcircuit u)
 
 -- Execution is only ever sequential, but measurement involves some random
 -- sampling
 
-instance (KnownNat i, KnownNat q, KnownNat c) => ExecutableCircuit
-    (QuantumCircuit i q c)
-    (StateVector i)
-    (IO (StateVector q, [Int]))
+instance KnownNat n => ExecutableCircuit
+    (QuantumCircuit n)
+    (StateVector n)
+    (IO (StateVector n, [Int]))
     where
         -- A unitary subcircuit just executes itself, with no measurements
         execCircuit (UnitarySubcircuit c) inp = return (execCircuit c inp, [])
