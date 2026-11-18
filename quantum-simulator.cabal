@@ -82,6 +82,7 @@ library
     -- Other library packages from which modules are imported.
     build-depends:    base ^>=4.20.2.0,
                       hmatrix,
+                      containers,
                       ghc-typelits-knownnat,
                       ghc-typelits-natnormalise
 
