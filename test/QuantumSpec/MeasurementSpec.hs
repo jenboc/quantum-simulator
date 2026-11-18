@@ -2,6 +2,8 @@ module QuantumSpec.MeasurementSpec (tests) where
 
 import Test.QuickCheck
 import Data.Complex
+import GHC.TypeNats
+import Data.List (nub)
 
 import TestUtils.ApproxEq
 import TestUtils.Generators ()
@@ -15,7 +17,8 @@ tests =
     [
         ("std measurement rejects too many indices", property prop_stdBasisRejectsTooManyIndices),
         ("std measurement rejects out of range indices", property prop_stdBasisRejectsOutOfRangeIndices),
-        ("std measurement has empty indices list fallback", property prop_stdBasisEmptyIndicesFallback)
+        ("std measurement has empty indices list fallback", property prop_stdBasisEmptyIndicesFallback),
+        ("std measurement return values are valid", prop_stdBasisReturnsAreValid)
     {-
         ("Std. Basis Measurement Correctness (2D)", property prop_stdBasisCorrectness2D),
         ("Std. Basis Measurement Correctness (4D)", property prop_stdBasisCorrectness4D),
@@ -26,6 +29,9 @@ tests =
         ("Unnormalised Observation Fallback", property prop_obsNormalisationFallback)
     -}
     ]
+
+tol :: Double
+tol = 1e-12
 
 prop_stdBasisRejectsTooManyIndices :: Bool
 prop_stdBasisRejectsTooManyIndices =
@@ -51,6 +57,54 @@ prop_stdBasisEmptyIndicesFallback v =
     in case (stdMeasure [] v) of
         Right [actual] -> expected == actual
         _ -> False
+
+prop_stdBasisReturnsAreValid :: Property
+prop_stdBasisReturnsAreValid =
+    forAll genMeasuredQubits $ \qs ->
+    forAll (arbitrary::Gen (StateVector 4)) $ \v ->
+        case stdMeasure qs v of
+            Left _ -> counterexample "Measurement failed" False
+            Right outcomes -> property $
+                not (null outcomes)
+                && approxDoubleEq 1 (sum (map probability outcomes))
+                && all (validMeasurementOutcome $ length qs) outcomes
+                && noDuplicateOutcomes outcomes
+    where
+        genMeasuredQubits :: Gen [Int]
+        genMeasuredQubits = do
+            qs <- sublistOf [0..3]
+            if null qs
+                then elements [[0], [1], [2], [3]]
+                else pure qs
+
+        -- A single measurement outcome is valid if its probability is in (0, 1]
+        -- and its associated outcome vector is normalised
+        -- and its associated classical outcome is valid
+        validMeasurementOutcome :: KnownNat n => Int -> MeasurementOutcome n -> Bool
+        validMeasurementOutcome m o =
+            let
+                p = probability o
+                c = outcome o
+                v = resultingState o
+            in
+                p > 0 && p <= 1 + tol && magnitude (vectorMag v - 1) <= tol
+                    && validClassicalOutcome m c
+
+        -- A classical outcome is valid if we have a binary value for every
+        -- qubit measured
+        validClassicalOutcome :: Int -> [Int] -> Bool
+        validClassicalOutcome m outcome =
+            length outcome == m
+            && all (`elem` [0, 1]) outcome
+
+        -- All MeasurementOutcomes in the list must be unique, and their classical
+        -- outcomes must also be unique
+        noDuplicates :: Eq a => [a] -> Bool
+        noDuplicates xs = length xs == length (nub xs)
+        
+        noDuplicateOutcomes :: KnownNat n => MeasurementResult n -> Bool
+        noDuplicateOutcomes outcomes = noDuplicates outcomes
+            && noDuplicates (map outcome outcomes)
 
 {-
 resultsMatch :: MeasurementResult n -> MeasurementResult n -> Bool
