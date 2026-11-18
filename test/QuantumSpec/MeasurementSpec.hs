@@ -142,7 +142,7 @@ prop_stdBasisCorrectness1Qubit =
             ]
     in case (stdMeasure [0] v) of
         Left _ -> False
-        Right res -> approxMeasurementResultEq expected res
+        Right res -> approxStdBasisMeasurementResultEq expected res
 
 prop_stdBasisCorrectness2Qubits :: Bool
 prop_stdBasisCorrectness2Qubits =
@@ -170,7 +170,7 @@ prop_stdBasisCorrectness2Qubits =
             ]
     in case stdMeasure [0, 1] v of
         Left _ -> False
-        Right res -> approxMeasurementResultEq res expected        
+        Right res -> approxStdBasisMeasurementResultEq res expected        
 
 prop_stdBasisOrderingInvariant :: Property
 prop_stdBasisOrderingInvariant =
@@ -186,7 +186,7 @@ prop_stdBasisOrderingInvariant =
             (Right r1, Right r2) ->
                 counterexample
                     ("Original Indices: " ++ show is ++ "\nPermuted Indices: " ++ show permuted)
-                    (approxMeasurementResultEq (reorderResult r1) r2)
+                    (approxStdBasisMeasurementResultEq (reorderResult r1) r2)
             _ -> counterexample "Failed Measurement" False
     where
         genOrderingCase :: Gen (StateVector 4, [Int], [Int])
@@ -204,7 +204,7 @@ prop_stdBasisMagAndPhaseInvariant =
         v = scaleVector (1 / sqrt 5) $ stateVector @3 [1, 1, 1, 0, 1, 1, 0, 0]
         qs = [0, 1]
     in case (stdMeasure qs u, stdMeasure qs v) of
-        (Right r1, Right r2) -> approxMeasurementResultEq r1 r2
+        (Right r1, Right r2) -> approxStdBasisMeasurementResultEq r1 r2
         _ -> False
 
 prop_obsRejectsNonHermitian :: Bool
@@ -238,7 +238,7 @@ prop_pauliXMeasurement =
     in
         case obsMeasure x v of
             Left _ -> False
-            Right res -> approxMeasurementResultEq res expected
+            Right res -> approxObservationMeasurementResultEq res expected
 
 prop_degenerateMeasurement :: Bool
 prop_degenerateMeasurement =
@@ -261,7 +261,7 @@ prop_degenerateMeasurement =
     in
         case obsMeasure op v of
             Left _ -> False
-            Right res -> approxMeasurementResultEq res expected
+            Right res -> approxObservationMeasurementResultEq res expected
 
 prop_obsNormalisationFallback :: Bool
 prop_obsNormalisationFallback =
@@ -285,4 +285,4 @@ prop_obsNormalisationFallback =
     in
         case obsMeasure x v of
             Left _ -> False
-            Right res -> approxMeasurementResultEq res expected
+            Right res -> approxObservationMeasurementResultEq res expected

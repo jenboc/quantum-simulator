@@ -33,8 +33,8 @@ approxLinearOperatorEq x y =
     in
         and $ zipWith approxStateVectorEq xs ys
 
-approxMeasurementResultEq :: forall n a. (Eq a, KnownNat n) => ApproxEq (MeasurementResult a n)
-approxMeasurementResultEq a b = length a == length b && go a b
+approxStdBasisMeasurementResultEq :: forall n . KnownNat n => ApproxEq (StdBasisMeasurementResult n)
+approxStdBasisMeasurementResultEq a b = length a == length b && go a b
     where
         go gs [] = null gs
         go gs (w:ws) = case break (same w) gs of
@@ -43,6 +43,18 @@ approxMeasurementResultEq a b = length a == length b && go a b
         same r1 r2 = 
             approxDoubleEq (probability r1) (probability r2)
             && outcome r1 == outcome r2
+            && approxStateVectorEq (resultingState r1) (resultingState r2)
+
+approxObservationMeasurementResultEq :: forall n . KnownNat n => ApproxEq (ObservationMeasurementResult n)
+approxObservationMeasurementResultEq a b = length a == length b && go a b
+    where
+        go gs [] = null gs
+        go gs (w:ws) = case break (same w) gs of
+            (_, []) -> False
+            (pre, _:post) -> go (pre ++ post) ws
+        same r1 r2 = 
+            approxDoubleEq (probability r1) (probability r2)
+            && approxComplexEq (outcome r1) (outcome r2)
             && approxStateVectorEq (resultingState r1) (resultingState r2)
 
 approxUnitaryCircEq :: forall n. KnownNat n => ApproxEq (UnitaryCircuit n)
