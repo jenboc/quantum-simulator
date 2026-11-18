@@ -3,7 +3,7 @@ module QuantumSpec.MeasurementSpec (tests) where
 import Test.QuickCheck
 import Data.Complex
 import GHC.TypeNats
-import Data.List (nub)
+import Data.List (nub, sortBy)
 
 import TestUtils.ApproxEq
 import TestUtils.Generators ()
@@ -18,6 +18,7 @@ tests =
         ("std measurement rejects too many indices", property prop_stdBasisRejectsTooManyIndices),
         ("std measurement rejects out of range indices", property prop_stdBasisRejectsOutOfRangeIndices),
         ("std measurement has empty indices list fallback", property prop_stdBasisEmptyIndicesFallback),
+        ("std measurement has duplicate indices fallback", property prop_stdBasisDuplicateIndicesFallback),
         ("std measurement return values are valid", prop_stdBasisReturnsAreValid)
     {-
         ("Std. Basis Measurement Correctness (2D)", property prop_stdBasisCorrectness2D),
@@ -53,10 +54,23 @@ prop_stdBasisRejectsOutOfRangeIndices = rejects [10] && rejects [-1]
 prop_stdBasisEmptyIndicesFallback :: StateVector 4 -> Bool
 prop_stdBasisEmptyIndicesFallback v =
     let
-        expected = MeasurementOutcome 1.0 [] v
+        expected = MeasurementOutcome 1.0 [] (removeGlobalPhase $ normaliseVector v)
     in case (stdMeasure [] v) of
         Right [actual] -> expected == actual
         _ -> False
+
+prop_stdBasisDuplicateIndicesFallback :: StateVector 4 -> Bool
+prop_stdBasisDuplicateIndicesFallback v =
+    let
+        dupInds = stdMeasure [2, 2] v
+        singInd = stdMeasure [2] v
+        sortRes = sortBy (\a b -> compare (probability a) (probability b))
+    in case dupInds of
+        Left _ -> False
+        Right dupRes -> 
+            case singInd of
+                Left _ -> False
+                Right singRes -> sortRes dupRes == sortRes singRes
 
 prop_stdBasisReturnsAreValid :: Property
 prop_stdBasisReturnsAreValid =

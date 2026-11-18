@@ -10,8 +10,11 @@ import GHC.TypeNats
 import Data.Complex
 import Data.Proxy
 import Data.Bits (Bits(testBit))
-import Data.List (sortBy)
+import Data.List (sortBy, nub)
+import Data.Maybe (fromJust)
 import Data.Ord
+
+import qualified Data.Map as M
 
 import Quantum.Helpers
 import Maths
@@ -34,17 +37,67 @@ type MeasurementResult (n::Nat) = [MeasurementOutcome n]
 cleanVector :: KnownNat n => StateVector n -> StateVector n
 cleanVector = removeGlobalPhase . normaliseVector
 
+-- Returned MeasurementResults must only contain outcomes with non-zero probability
+-- and they should be sorted
+cleanResult :: KnownNat n => MeasurementResult n -> MeasurementResult n
+cleanResult rs = sortBy (\a b -> compare (probability a) (probability b)) $
+    filter (\o -> probability o > tol) rs
+
 -- Measure wrt. standard basis
--- TODO: Implement actual algorithm
 stdMeasure :: forall n. KnownNat n => [Int] -> StateVector n -> Either String (MeasurementResult n)
-stdMeasure is v
-    | length is == 0 = Right [MeasurementOutcome 1.0 [] v]
-    | length is > n' = Left "Too many indices given"
+stdMeasure uncleanIs uncleanV
+    | m == 0 = Right [MeasurementOutcome 1.0 [] v]
+    | m > n' = Left "Too many indices given"
     | anyInvalidIndices is = Left "Indices were invalid"
-    | otherwise = Left "Not implemented"
+    | otherwise = Right . cleanResult $ mkResult calcProbabilities
     where
+        -- Clean inputs by removing duplicates and normalising / removing global phase
+        is = nub uncleanIs
+        v = cleanVector uncleanV
+        
+        -- Used for validity checking
         n' = fromIntegral . natVal $ Proxy @n
+        m = length is
         anyInvalidIndices = any (\i -> i < 0 || i >= n')
+
+        -- Extract bits that we want to measure from an idx
+        extractBits :: Int -> [Int]
+        extractBits idx = map (\i -> if testBit idx i then 1 else 0) is
+
+        -- Construct MeasurementResult n from calculated probability map
+        mkResult :: M.Map [Int] Double -> MeasurementResult n
+        mkResult = map snd . M.toList . M.mapWithKey mkOutcome . M.filter (> 0)
+
+        mkOutcome :: [Int] -> Double -> MeasurementOutcome n
+        mkOutcome o p = MeasurementOutcome
+            {
+                probability = p,
+                outcome = o,
+                resultingState = projState o
+            }
+
+        -- Calculate probabilities
+        calcProbabilities :: M.Map [Int] Double
+        calcProbabilities = foldl' accProbabilities M.empty (zip [0..] (stateComponents v))
+       
+        accProbabilities :: M.Map [Int] Double -> (Int, Complex Double) -> M.Map [Int] Double
+        accProbabilities probs (idx, amp) =
+            let
+                res = extractBits idx
+                p = (magnitude amp)**2
+            in
+                M.insertWith (+) res p probs
+
+        -- Project to resulting states
+        projState :: [Int] -> StateVector n
+        projState outcome =
+            cleanVector . fromJust $ mkStateVector [
+                if extractBits idx == outcome
+                    then amp
+                    else 0
+                | (idx, amp) <- zip [0..] (stateComponents v)
+            ]
+
 
 -- Measure wrt. the eigenbasis of a hermitian linear operator
 obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (MeasurementResult n)
