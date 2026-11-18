@@ -11,11 +11,13 @@ module Quantum.QuantumCircuit
 
 import GHC.TypeNats
 import Data.Proxy
-import Data.Maybe
+import Data.Complex
+import System.Random (randomRIO)
 
 import Maths
 import Quantum.Circuit
 import Quantum.UnitaryCircuit
+import Quantum.Measurement
 
 data QuantumCircuit (n::Nat) where
     -- A unitary subcircuit ONLY outputs qubits
@@ -26,9 +28,9 @@ data QuantumCircuit (n::Nat) where
 
     -- An observation is a measurement based upon the eigenbasis of a linear operator
     Observation 
-        :: (KnownNat n, KnownNat q)
+        :: KnownNat n
         => String
-        -> LinearOperator q
+        -> LinearOperator n
         -> QuantumCircuit n
    
     -- Combine the above blocks
@@ -38,6 +40,13 @@ data QuantumCircuit (n::Nat) where
         -> QuantumCircuit n
         -> QuantumCircuit n
 
+data CircuitResult (n::Nat) = CircuitResult
+    {
+        outputState :: StateVector n,
+        basisMeasurements :: [[Int]],
+        observations :: [Complex Double]
+    }
+
 mkStdMeasurement :: forall n. KnownNat n => [Int] -> Maybe (QuantumCircuit n)
 mkStdMeasurement is
     | any (\idx -> idx < 0 || idx >= n) is = Nothing
@@ -46,9 +55,9 @@ mkStdMeasurement is
         n = fromIntegral . natVal $ Proxy @n
 
 mkObservation
-    :: forall q c n. (KnownNat q, KnownNat n)
+    :: KnownNat n
     => String
-    -> LinearOperator q
+    -> LinearOperator n
     -> Maybe (QuantumCircuit n)
 mkObservation label op
     | not (isHermitian op) = Nothing
@@ -81,24 +90,70 @@ instance KnownNat n => SequentialCircuit
 -- Execution is only ever sequential, but measurement involves some random
 -- sampling
 
+sampleMeasurementRes :: MeasurementResult a n -> IO (MeasurementOutcome a n)
+sampleMeasurementRes [] = error "Cannot sample empty MeasurementResult"
+sampleMeasurementRes res = do
+    p <- randomRIO (0.0, 1.0)
+    return $ select p res
+    where
+        select :: Double -> MeasurementResult a n -> MeasurementOutcome a n
+        select _ [x] = x
+        select p (x:xs)
+            | p < probability x = x
+            | otherwise = select (p - probability x) xs
+        select _ [] = error "Invalid measurement probabilities"
+
 instance KnownNat n => ExecutableCircuit
     (QuantumCircuit n)
     (StateVector n)
-    (IO (StateVector n, [Int]))
+    (IO (CircuitResult n))
     where
         -- A unitary subcircuit just executes itself, with no measurements
-        execCircuit (UnitarySubcircuit c) inp = return (execCircuit c inp, [])
+        execCircuit (UnitarySubcircuit c) inp = return CircuitResult
+            {
+                outputState = execCircuit c inp,
+                basisMeasurements = [],
+                observations = []
+            }
 
         -- Sequential just accumulates measurement results and feeds state forward
         execCircuit (Sequential c1 c2) inp = do
-            (inp1, res1) <- execCircuit c1 inp
-            (finalState, res2) <- execCircuit c2 inp1
-            return (finalState, res1 ++ res2)
+            r1 <- execCircuit c1 inp
+            r2 <- execCircuit c2 (outputState r1)
+            return CircuitResult
+                {
+                    outputState = outputState r2,
+                    basisMeasurements = basisMeasurements r1 ++ basisMeasurements r2,
+                    observations = observations r1 ++ observations r2
+                }
 
-        execCircuit _ _ = error "Not Implemented"
+        -- We throw errors here since they shouldn't occur (in theory)
+        -- provided that our previous validation (e.g. smart constructors)
+        -- are correct
+        execCircuit (StandardMeasurement is) inp =
+            let
+                dist = case stdMeasure is inp of
+                    Left err -> error err
+                    Right r -> r
+            in do
+                sampledOutcome <- sampleMeasurementRes dist
+                return CircuitResult
+                    {
+                        outputState = resultingState sampledOutcome,
+                        basisMeasurements = [outcome sampledOutcome],
+                        observations = []
+                    }
 
-        -- Measurement and Observations call the respective helper functions
-        -- and samples from the returned distribution
-        -- execCircuit (StandardMeasurement k) inp = return (inp, [])
-
-        -- execCircuit (Observation _ op ks) inp = return (inp, [])
+        execCircuit (Observation _ op) inp =
+            let
+                dist = case obsMeasure op inp of
+                    Left err -> error err
+                    Right r -> r
+            in do
+                sampledOutcome <- sampleMeasurementRes dist
+                return CircuitResult
+                    {
+                        outputState = resultingState sampledOutcome,
+                        basisMeasurements = [],
+                        observations = [outcome sampledOutcome]
+                    }
