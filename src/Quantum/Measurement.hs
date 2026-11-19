@@ -1,3 +1,11 @@
+-- |
+-- Module: Quantum.Measurement
+-- Description: Functions which perform projection measurements on StateVectors
+-- Copyright: (c) Jenson Cain, 2026
+-- License: MIT License
+--
+-- This module contains functions which apply projection measurements on arbitrary
+-- state vectors.
 module Quantum.Measurement 
     (
         MeasurementOutcome(..),
@@ -28,7 +36,7 @@ import Maths
 tol :: Double
 tol = 1e-12
 
--- Each outcome is (probability, post-measurement state)
+-- | Represents a single potential outcome from a measurement
 data MeasurementOutcome a (n::Nat) = MeasurementOutcome
     {
         probability :: Double,
@@ -36,14 +44,22 @@ data MeasurementOutcome a (n::Nat) = MeasurementOutcome
         resultingState :: StateVector n
     }
     deriving (Show, Eq)
+
+-- | Represents the set of all possible results from a measurement
 type MeasurementResult a (n::Nat) = [MeasurementOutcome a n]
 
--- Outcomes are the values of the measured bits
+-- | Represents an outcome of a standard basis measurement which are
+-- the bit representations of the measured basis state
 type StdBasisMeasurementOutcome (n::Nat) = MeasurementOutcome [Int] n
+
+-- | A set of all possible outcomes from a standard basis measurement
 type StdBasisMeasurementResult (n::Nat) = MeasurementResult [Int] n
 
--- Outcomes are the eigenvalues
+-- | Represents an outcome of an observation. Observables are equivalent to
+-- Hermitian linear operators and the only measureable features are their eigenvalues.
 type ObservationMeasurementOutcome (n::Nat) = MeasurementOutcome (Complex Double) n
+
+-- | A set of all possible outcomes from an observation
 type ObservationMeasurementResult (n::Nat) = MeasurementResult (Complex Double) n
 
 -- StateVectors must be normalised and be without global phase
@@ -56,7 +72,7 @@ cleanResult :: KnownNat n => MeasurementResult a n -> MeasurementResult a n
 cleanResult rs = sortBy (\a b -> compare (probability a) (probability b)) $
     filter (\o -> probability o > tol) rs
 
--- Measure wrt. standard basis
+-- | Performs a projective measurement with respect to the computational basis
 stdMeasure :: forall n. KnownNat n => [Int] -> StateVector n -> Either String (StdBasisMeasurementResult n)
 stdMeasure uncleanIs uncleanV
     | m == 0 = Right [MeasurementOutcome 1.0 [] v]
@@ -111,7 +127,7 @@ stdMeasure uncleanIs uncleanV
                 | (idx, amp) <- zip [0..] (stateComponents v)
             ]
 
--- Measure wrt. the eigenbasis of a hermitian linear operator
+-- | Performs a projective measurement wrt. the eigenbasis of a hermitian linear operator
 obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (ObservationMeasurementResult n)
 obsMeasure op uncleanV
     | not (isHermitian op) = Left "Operator is not hermitian"

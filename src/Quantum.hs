@@ -1,5 +1,5 @@
 -- |
--- Module: Maths
+-- Module: Quantum
 -- Description: The mathematical foundations of the simulator
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License

@@ -1,6 +1,14 @@
 {-# OPTIONS_GHC -fplugin GHC.TypeLits.Normalise
                 -fplugin GHC.TypeLits.KnownNat.Solver #-}
 
+-- |
+-- Module: Quantum.Helpers
+-- Description: Convenient helper functions for users
+-- Copyright: (c) Jenson Cain, 2026
+-- License: MIT License
+--
+-- Contains useful helper functions which allow users to create "controlled operators"
+-- and easily form vectors in the computational basis.
 module Quantum.Helpers where
 
 import Control.Monad
@@ -11,7 +19,7 @@ import Data.Complex
 
 import Maths
 
--- Basis Vector Helpers
+-- | Forms a computational basis vector from a string
 basisVector :: forall n. KnownNat n => String -> Maybe (StateVector n)
 basisVector s = let n' = (fromIntegral $ natVal $ Proxy @n) in
     do
@@ -24,7 +32,7 @@ basisVector s = let n' = (fromIntegral $ natVal $ Proxy @n) in
         step acc '1' = Just (2 * acc + 1)
         step _ _ = Nothing
 
--- Controlled Operator (C^n-U where U acts on q qubits)
+-- | Forms a controlled operator (C^n-U where U acts on q qubits)
 controlledOperator :: forall n q. (KnownNat n, KnownNat q) => LinearOperator q -> (LinearOperator (n + q))
 controlledOperator op = fromJust . mkLinearOperator $ map (fromJust . mkStateVector) matrixTransp
     where
