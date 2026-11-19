@@ -1,6 +1,6 @@
 -- |
 -- Module: Maths.Eigen
--- Description: This module uses hmatrix in order to find the eigenspaces of linear operators
+-- Description: Functions which find the eigenvalues and eigenvectors of linear operators 
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --

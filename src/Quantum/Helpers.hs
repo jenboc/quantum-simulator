@@ -3,7 +3,7 @@
 
 -- |
 -- Module: Quantum.Helpers
--- Description: Convenient helper functions for users
+-- Description: Some convenient helper functions for users
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --

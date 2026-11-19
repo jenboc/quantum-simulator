@@ -1,6 +1,6 @@
 -- |
 -- Module: Quantum
--- Description: The mathematical foundations of the simulator
+-- Description: Tooling to support construction and execution of quantum circuits
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --

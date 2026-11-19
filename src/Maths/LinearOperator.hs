@@ -4,7 +4,7 @@
 
 -- |
 -- Module: Maths.LinearOperator
--- Description: Contains the definition of LinearOperator and their interactions with StateVectors
+-- Description: The linear operator type and associated functions
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --
@@ -35,18 +35,16 @@ import Data.Proxy
 import Maths.VectorSpace
 import Maths.StateVector
 
--- | A linear operator on n qubits is uniquely defined by the images of the 2^n
--- basis vectors under the operator. Equivalently, we store the LinearOperator using
--- the transpose of its respective matrix.
-newtype LinearOperator (qubitCount::Nat) = LinearOperator [StateVector qubitCount]
+-- | A linear operator acting on n qubits
+newtype LinearOperator (n::Nat) = LinearOperator [StateVector n]
     deriving (Show)
 
--- | Two linear operators are equal if and only if their images are the same
+-- Two linear operators are equal if and only if their images are the same
 instance KnownNat n => Eq (LinearOperator n) where
     (LinearOperator us) == (LinearOperator vs) = and (zipWith (==) us vs)
 
--- | A smart constructor for constructing linear operators which ensures the correct
--- number of images is provided.
+-- | Construct a linear operator from the images of the computational basis vectors.
+-- Returns Nothing if too many, or too few, images are provided.
 mkLinearOperator :: forall n. KnownNat n => [StateVector n] -> Maybe (LinearOperator n)
 mkLinearOperator xs
     | length xs /= 2^(natVal $ Proxy @n) = Nothing
@@ -56,8 +54,6 @@ mkLinearOperator xs
 linOpBasisImage :: LinearOperator n -> [StateVector n]
 linOpBasisImage (LinearOperator xs) = xs
 
--- | The set of linear operators on a vector space form a vector space in its own right,
--- with matrix addition.
 instance KnownNat n => VectorSpace (LinearOperator n) (Complex Double) where
     zeroVector = LinearOperator $ replicate (2^(natVal $ Proxy @n)) zeroVector
 

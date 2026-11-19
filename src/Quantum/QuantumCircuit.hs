@@ -4,7 +4,7 @@
 
 -- |
 -- Module: Quantum.QuantumCircuit
--- Description: Allows for the construction of more general quantum circuits
+-- Description: Types and functions supporting the representation of general quantum circuits
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --
@@ -64,7 +64,10 @@ data CircuitResult (n::Nat) = CircuitResult
         observations :: [Complex Double]
     }
 
--- | A smart constructor which ensures provided qubit indices are valid
+-- | Constructs a measurement gate representing the measurement of the given qubits
+-- wrt. the computational basis. Returns Nothing if the provided indices are invalid.
+--
+-- We use the convention that qubit 0 is the LSB
 mkStdMeasurement :: forall n. KnownNat n => [Int] -> Maybe (QuantumCircuit n)
 mkStdMeasurement is
     | null is || any (\idx -> idx < 0 || idx >= n) is = Nothing
@@ -72,7 +75,9 @@ mkStdMeasurement is
     where
         n = fromIntegral . natVal $ Proxy @n
 
--- | A smart constructor which ensures that the provided operator is hermitian
+-- | Constructs a measurement gate representing the observation of n qubits
+-- wrt. a hermitian operator acting on these qubits. Returns Nothing if the provided
+-- operator is not hermitian
 mkObservation
     :: KnownNat n
     => String
@@ -83,10 +88,8 @@ mkObservation label op
     | otherwise = Just (Observation label op)
 
 {- The SequentialCircuit instances are split into cases to allow for easy
- - composition of QuantumCircuits and UnitaryCircuits via the natural embedding
--}
+ - composition of QuantumCircuits and UnitaryCircuits via the natural embedding -}
 
--- | Combination of 2 Quantum Circuits
 instance KnownNat n => SequentialCircuit
     (QuantumCircuit n)
     (QuantumCircuit n)
@@ -94,7 +97,6 @@ instance KnownNat n => SequentialCircuit
     where
         sequential = Sequential
 
--- | The composition of a unitary circuit and then a quantum circuit
 instance KnownNat n => SequentialCircuit
     (UnitaryCircuit n)
     (QuantumCircuit n)
@@ -102,7 +104,6 @@ instance KnownNat n => SequentialCircuit
     where
         sequential u q = Sequential (UnitarySubcircuit u) q
 
--- | The composition of a quantum circuit and then a unitary circuit
 instance KnownNat n => SequentialCircuit
     (QuantumCircuit n)
     (UnitaryCircuit n)

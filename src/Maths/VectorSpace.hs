@@ -3,7 +3,7 @@
 
 -- |
 -- Module: Maths.VectorSpace
--- Description: Contains the typeclasses which represent abstract vector spaces
+-- Description: The abstract interfaces for linear operators and state vectors 
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --

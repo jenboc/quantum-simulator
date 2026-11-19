@@ -1,6 +1,6 @@
 -- |
 -- Module: Quantum.Measurement
--- Description: Functions which perform projection measurements on StateVectors
+-- Description: Some functions which perform projection measurements on state vectors
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --

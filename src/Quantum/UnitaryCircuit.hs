@@ -4,7 +4,7 @@
 
 -- |
 -- Module: Quantum.UnitaryCircuit
--- Description: Allows for the construction of unitary circuits
+-- Description: Types and functions allowing for the construction of unitary circuits
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --
@@ -47,18 +47,20 @@ data UnitaryCircuit (n::Nat) where
     -- | Represents a gate controlled by the provided qubit indices
     ControlledGate :: (KnownNat c, KnownNat k) => String -> [Int] -> LinearOperator k -> UnitaryCircuit (k + c)
 
--- | A smart constructor which ensures that the provided operator is indeed unitary
+-- | Constructs a quantum gate which represents the application of a unitary operator.
+-- Returns Nothing if the provided operator is not unitary.
 mkGate :: KnownNat n => String -> LinearOperator n -> Maybe (UnitaryCircuit n)
 mkGate label op
     | isUnitary op = Just $ Gate label op
     | otherwise = Nothing
 
--- | Stacks two circuits to make them execute in parallel
+-- | Stacks two circuits so that they are executed in parallel
 mkParallel :: (KnownNat n, KnownNat m) => UnitaryCircuit n -> UnitaryCircuit m -> UnitaryCircuit (n + m)
 mkParallel = Parallel
 
--- | A smart constructor which ensures that passed indices are valid and that the
--- provided operator is unitary
+-- | Constructs a controlled quantum gate which applies a unitary operator if and only if
+-- the qubits at the given indices are all 1. Returns Nothing if the provided indices are invalid
+-- or if the provided operator is not unitary.
 mkControlledGate :: forall c k. (KnownNat c, KnownNat k) => String -> [Int] -> LinearOperator k -> Maybe (UnitaryCircuit (k + c))
 mkControlledGate label qs op
     | invalidIndices || listMismatch = Nothing
@@ -71,7 +73,8 @@ mkControlledGate label qs op
         listMismatch = c' /= length qs
         invalidIndices = any (\q -> q < 0 || q >= k' + c') qs
 
--- | A smart constructor which ensures passed indices are valid
+-- | Constructs a SWAP gate which swaps the given qubit indices around. Returns Nothing
+-- if the provided indices are invalid.
 mkSwap :: forall n. KnownNat n => Int -> Int -> Maybe (UnitaryCircuit n)
 mkSwap a b = let n' = fromIntegral . natVal $ Proxy @n in
     if a < 0 || b < 0 || a >= n' || b >= n' || a == b
@@ -85,7 +88,6 @@ instance Semigroup (UnitaryCircuit n) where
 instance KnownNat n => Monoid (UnitaryCircuit n) where
     mempty = Gate "I" idOperator
 
--- | Two circuits can be sequentially composed if and only if they act on the same number of qubits
 instance SequentialCircuit (UnitaryCircuit n) (UnitaryCircuit n) (UnitaryCircuit n) where
     sequential = (<>)
 
@@ -110,11 +112,11 @@ asLinearOperator (ControlledGate @c _ qs op) = conjugatedControlOp
         controlOp = controlledOperator @c op
         conjugatedControlOp = composeLinearOperators (composeLinearOperators swaps controlOp) swaps
 
--- | Two circuits are equivalent if they carry out the same unitary operation
+-- Two circuits are equivalent if they carry out the same unitary operation
 instance KnownNat n => Eq (UnitaryCircuit n) where
     a == b = (asLinearOperator a) == (asLinearOperator b)
 
--- | Executes the unitary circuit by first constructing its equivalent
+-- Executes the unitary circuit by first constructing its equivalent
 -- linear operator, and then applying it to the provided state vector
 instance KnownNat n => ExecutableCircuit (UnitaryCircuit n) (StateVector n) (StateVector n) where
     execCircuit c v = applyLinearOperator (asLinearOperator c) v

@@ -1,6 +1,6 @@
 -- |
 -- Module: Quantum.CommonOperators
--- Description: Common linear operators used in quantum circuits
+-- Description: A set of common linear operators used in quantum circuits
 -- Copyright: (c) Jenson Cain, 2026
 -- License: MIT License
 --

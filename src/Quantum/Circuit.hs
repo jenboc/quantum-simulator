@@ -24,8 +24,7 @@ class SequentialCircuit a b c | a b -> c where
     -- to doing circuit A and then doing circuit B.
     sequential :: a -> b -> c
 
--- | An infix operator acting as an alias for the sequential function provided
--- by SequentialCircuit
+-- | An infix operator alias for 'sequential'
 (>>>) :: SequentialCircuit a b c => a -> b -> c
 (>>>) = sequential
 infixl 1 >>>
