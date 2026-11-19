@@ -1,3 +1,12 @@
+-- |
+-- Module: Maths
+-- Description: The mathematical foundations of the simulator
+-- Copyright: (c) Jenson Cain, 2026
+-- License: MIT License
+--
+-- The Quantum module contains the machinery which allows users to define
+-- and execute quantum circuits. Additionally, it contains some helpers which
+-- allows users to (for example) quickly define computational basis vectors.
 module Quantum
     (
         module Quantum.Circuit,
