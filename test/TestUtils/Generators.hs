@@ -10,12 +10,18 @@ import GHC.TypeNats
 import Test.QuickCheck
 
 import Maths
+import Test.QuickCheck.Gen (genDouble)
 
 genComplex :: Gen (Complex Double)
 genComplex = do
     r <- choose (-10, 10)
     i <- choose (-10, 10)
     return (r :+ i)
+
+genHermitian :: forall n. KnownNat n => Gen (LinearOperator n)
+genHermitian = do
+    op <- arbitrary :: Gen (LinearOperator n)
+    return . scaleVector 0.5 . addVectors op $ adjoint op
 
 instance KnownNat n => Arbitrary (StateVector n) where
     arbitrary = do

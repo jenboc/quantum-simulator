@@ -14,7 +14,7 @@ module Maths.LinearOperator
         liftOperator,
         isHermitian,
         isUnitary,
-        eigenspaces
+        adjoint
     ) where
 
 import GHC.TypeNats
@@ -84,8 +84,8 @@ liftOperator u =
     tensorOps (tensorOps (idOperator @k) u) (idOperator @r)
 
 -- Check properties of a linear operator
-conjTranspose :: forall n. KnownNat n => LinearOperator n -> LinearOperator n
-conjTranspose (LinearOperator images) = 
+adjoint :: forall n. KnownNat n => LinearOperator n -> LinearOperator n
+adjoint (LinearOperator images) = 
     LinearOperator
     [
         fromJust $ mkStateVector (map conjugate row)
@@ -93,11 +93,7 @@ conjTranspose (LinearOperator images) =
     ]
 
 isHermitian :: KnownNat n => LinearOperator n -> Bool
-isHermitian u = u == conjTranspose u
+isHermitian u = u == adjoint u
 
 isUnitary :: forall n. KnownNat n => LinearOperator n -> Bool
-isUnitary u = composeLinearOperators u (conjTranspose u) == idOperator @n
-
--- Get the eigenspaces of a linear operator
-eigenspaces :: forall n. KnownNat n => LinearOperator n -> Maybe [(Double, [StateVector n])]
-eigenspaces (LinearOperator vs) = Nothing
+isUnitary u = composeLinearOperators u (adjoint u) == idOperator @n
