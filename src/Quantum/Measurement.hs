@@ -115,7 +115,7 @@ stdMeasure uncleanIs uncleanV
 obsMeasure :: forall n. KnownNat n => LinearOperator n -> StateVector n -> Either String (ObservationMeasurementResult n)
 obsMeasure op uncleanV
     | not (isHermitian op) = Left "Operator is not hermitian"
-    | otherwise = case findEigenbasis tol op of
+    | otherwise = case findHermitianEigenbasis tol op of
         Left x -> Left x
         Right partitioned -> Right . cleanResult $ projMeasure partitioned
     where
