@@ -1,3 +1,11 @@
+-- |
+-- Module: Maths.Eigen
+-- Description: Functions which find the eigenvalues and eigenvectors of linear operators 
+-- Copyright: (c) Jenson Cain, 2026
+-- License: MIT License
+--
+-- This module provides functions which allow the user to find the eigenvalues
+-- and eigenvectors of a linear operator.
 module Maths.Eigen 
     (
         Eigenspace(..),
@@ -13,12 +21,16 @@ import qualified Numeric.LinearAlgebra as LA
 import Maths.LinearOperator
 import Maths.StateVector
 
+-- | The t-eigenspace of a linear operator is the subspace spanned by the
+-- eigenvectors of the operator, with associated eigenvalue t.
 data Eigenspace (n::Nat) = Eigenspace
     {
         eigenvalue :: Complex Double,
         eigenvectors :: [StateVector n]
     }
 
+-- | Contains all of the eigenvectors of a linear operator, partitioned based
+-- upon their associated eigenvalue.
 type PartitionedEigenbasis (n::Nat) = [Eigenspace n]
 
 -- Two possible eigensolver
@@ -65,13 +77,13 @@ insertEigenpair tolerance (space:rest) (lambda, vector)
         space { eigenvectors = vector:(eigenvectors space) } : rest
     | otherwise = space:(insertEigenpair tolerance rest (lambda, vector))
 
--- Finding the eigenbasis of a general operator
+-- | Finds the PartitionedEigenbasis of a general linear operator
 findEigenbasis :: forall n. KnownNat n => Double -> LinearOperator n -> Either String (PartitionedEigenbasis n)
 findEigenbasis tolerance op
     | tolerance < 0 = Left "Tolerance must be non-negative"
     | otherwise = calcEigenbasisAux tolerance op generalSolver
 
--- Finding the eigenbasis of a hermitian operator
+-- | Finds the PartitionedEigenbasis of a hermitian linear operator
 findHermitianEigenbasis :: forall n. KnownNat n => Double -> LinearOperator n -> Either String (PartitionedEigenbasis n)
 findHermitianEigenbasis tolerance op
     | tolerance < 0 = Left "Tolerance must be non-negative"

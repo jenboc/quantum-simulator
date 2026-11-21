@@ -1,3 +1,11 @@
+-- |
+-- Module: Maths.StateVector
+-- Description: The state vector representation and associated functions
+-- Copyright: (c) Jenson Cain, 2026
+-- License: MIT License
+--
+-- This module contains the definition of a StateVector and some helper
+-- functions which allow library users to construct and manipulate them.
 module Maths.StateVector
     (
         StateVector,
@@ -14,24 +22,26 @@ import Data.List
 
 import Maths.VectorSpace
 
--- Maths state vectors are described using CC^2 which is trivially
--- a complex vector space of dimension 2
-newtype StateVector (qubitCount::Nat) = StateVector [Complex Double]
+-- | A state vector representing the state of n qubits
+newtype StateVector (n::Nat) = StateVector [Complex Double]
     deriving Show
 
 instance KnownNat n => Eq (StateVector n) where
+    -- | Checks the approximate equality of two state vectors up to 1e-15.
     (StateVector xs) == (StateVector ys) = all (1e-15 >) $ 
         zipWith (\x y -> magnitude (x - y)) xs ys
 
+-- | Construct an n-qubit state vector using the given components. Returns Nothing
+-- if too many, or too few, components are provided
 mkStateVector :: forall n. KnownNat n => [Complex Double] -> Maybe (StateVector n)
 mkStateVector xs
     | length xs /= 2^(natVal $ Proxy @n) = Nothing
     | otherwise = Just $ StateVector xs
 
+-- | Returns the components of a given state vector
 stateComponents :: StateVector n -> [Complex Double]
 stateComponents (StateVector xs) = xs
 
--- Naturally, StateVectors are elements of a vector space with an inner product
 instance KnownNat n => VectorSpace (StateVector n) (Complex Double) where
     zeroVector = StateVector $ replicate (2^(natVal $ Proxy @n)) 0
 
@@ -51,14 +61,14 @@ instance KnownNat n => InnerProductSpace (StateVector n) (Complex Double) where
 
     normaliseVector v = scaleVector (1 / vectorMag v) v
 
--- State Vectors are equal up to global phase
+-- | Removes the global phase from a state vector
 removeGlobalPhase :: KnownNat n => StateVector n -> StateVector n
 removeGlobalPhase v =
     case find (/= 0) (stateComponents v) of
         Nothing -> v
         Just z -> scaleVector (conjugate z / (magnitude z :+ 0)) v
 
--- Tensor products are important
+-- | Combines two qubit state vectors via the tensor product
 tensorStates :: (KnownNat n, KnownNat m, KnownNat (n + m)) 
     => StateVector n -> StateVector m -> StateVector (n + m)
 tensorStates (StateVector xs) (StateVector ys) =
