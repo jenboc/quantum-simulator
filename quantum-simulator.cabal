@@ -134,3 +134,48 @@ test-suite quantum-simulator-test
         quantum-simulator,
         QuickCheck,
         containers
+
+executable state-vectors
+    import: warnings
+    default-language: GHC2024
+    hs-source-dirs: examples
+    main-is: 01-StateVectors.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        quantum-simulator
+
+executable linear-operators
+    import: warnings
+    default-language: GHC2024
+    hs-source-dirs: examples
+    main-is: 02-LinearOperators.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        quantum-simulator
+
+executable quantum-circuits
+    import: warnings
+    default-language: GHC2024
+    hs-source-dirs: examples
+    main-is: 03-QuantumCircuits.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        quantum-simulator
+
+executable superdense-coding
+    import: warnings
+    default-language: GHC2024
+    hs-source-dirs: examples
+    main-is: 04-SuperdenseCoding.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        quantum-simulator
+
+executable quantum-teleportation
+    import: warnings
+    default-language: GHC2024
+    hs-source-dirs: examples
+    main-is: 05-QuantumTeleportation.hs
+    build-depends:
+        base ^>=4.20.2.0,
+        quantum-simulator
