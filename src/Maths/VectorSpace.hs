@@ -16,10 +16,20 @@ module Maths.VectorSpace where
 class VectorSpace v k | v -> k where
     -- | The zero vector in the space
     zeroVector :: v
-    -- | Add two vectors together
+    -- | Add two vectors together, function alias for `.+.'
     addVectors :: v -> v -> v
-    -- | Scale the vector using a member of the field
+    -- | Scale the vector using a member of the field, function alias for '*.'
     scaleVector :: k -> v -> v
+    -- | Add two vectors together, operator alias for 'addVectors'
+    (.+.) :: v -> v -> v
+    (.+.) = addVectors
+    -- | Scale a vector using a member of the field, operator alias for 'scaleVector'
+    (*.) :: k -> v -> v
+    (*.) = scaleVector
+
+-- Operators should be treated as left-associative infix
+infixl 6 .+.
+infixl 7 *.
 
 -- | An inner product space V over a field K, these are simply extensions of
 -- abstract vector spaces

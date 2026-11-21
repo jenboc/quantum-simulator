@@ -23,7 +23,10 @@ vectorSpaceLaws eq =
         ("scalar multiplication identity", prop_scalarIdentity eq),
         ("scalar multiplication associativity", prop_scalarAssociativity eq),
         ("scalar multiplication distributive over vector addition", prop_scalarDistribOverVectors eq),
-        ("scalar multiplication distributive over scalar addition", prop_vectorDistribOverScalars eq)
+        ("scalar multiplication distributive over scalar addition", prop_vectorDistribOverScalars eq),
+        ("addition infix operator", prop_additionInfixOperator eq),
+        ("scaling infix operator", prop_scalingInfixOperator eq),
+        ("infix operators have the correct prescedence", prop_operatorPrecedence eq)
     ]
 
 -- u + (v + w) = (u + v) + w
@@ -101,3 +104,30 @@ prop_vectorDistribOverScalars eq =
         eq
             (scaleVector (a + b) v)
             (addVectors (scaleVector a v) (scaleVector b v))
+
+-- addVectors == .+.
+prop_additionInfixOperator :: VectorSpaceProp a
+prop_additionInfixOperator eq =
+    forAll arbitrary $ \u ->
+    forAll arbitrary $ \v ->
+        eq (addVectors u v) (u .+. v)
+
+-- scaleVector == *.
+prop_scalingInfixOperator :: VectorSpaceProp a
+prop_scalingInfixOperator eq =
+    forAll arbitrary $ \k ->
+    forAll arbitrary $ \u ->
+        eq (scaleVector k u) (k *. u)
+
+-- *. should have higher precedence than .+.
+prop_operatorPrecedence :: VectorSpaceProp a
+prop_operatorPrecedence eq = 
+    forAll arbitrary $ \k ->
+    forAll arbitrary $ \u ->
+    forAll arbitrary $ \v ->
+        eq
+            (addVectors (scaleVector k u) v)
+            (k *. u .+. v)
+        && eq
+            (scaleVector k (addVectors u v))
+            (k *. (u .+. v))
