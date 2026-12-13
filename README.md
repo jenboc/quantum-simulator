@@ -1,6 +1,6 @@
 # Quantum Circuit Simulator
 
-A quantum computing simulator written in Haskell.
+A quantum computing simulator written in Haskell (GHC2024, Cabal 3.0).
 
 This project provides a framework for representing and simulating quantum systems,
 with an emphasis on type safety, mathematical correctness and composability.
@@ -31,7 +31,7 @@ To run the test suite:
 cabal test
 ```
 
-## Documentation an Examples
+## Documentation and Examples
 
 API documentation is available through Haddock.
 
@@ -48,7 +48,7 @@ To run an example:
 ```
 cabal run <example-name>
 ```
-For specific information about the examples see `examples/README.md`
+For specific information about the examples see `examples/README.md`.
 
 ## Future Features
 
