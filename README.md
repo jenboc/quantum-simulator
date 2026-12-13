@@ -23,7 +23,7 @@ The project makes use of Cabal as its build system.
 
 To build the library:
 ```
-cabal test
+cabal build
 ```
 
 To run the test suite:
@@ -31,13 +31,7 @@ To run the test suite:
 cabal test
 ```
 
-To run the examples:
-```
-cabal run <example-name>
-```
-For specific information about the examples, see `examples/README.md`
-
-## Documentation
+## Documentation an Examples
 
 API documentation is available through Haddock.
 
@@ -45,6 +39,16 @@ To generate the documentation locally:
 ```
 cabal haddock
 ```
+
+Additionally, there are usage examples in the `examples/` directory which
+demonstrates how to assemble state vectors, linear operators and quantum circuits,
+alongside a demonstration of superdense coding and quantum teleportation.
+
+To run an example:
+```
+cabal run <example-name>
+```
+For specific information about the examples see `examples/README.md`
 
 ## Future Features
 
