@@ -36,10 +36,10 @@ $U \otimes I$ to the entire space).
 
 | Classical Bits to Send | Choice of $U$ | Resulting State |
 | ---------------------- | ------------- | --------------- |
-| $00$ | $I$ | $|00\rangle$ |
-| $01$ | $Z$ | $|01_B\rangle$ |
-| $10$ | $X$ | $|10_B\rangle$ |
-| $11$ | $iY$ | $|11_B\rangle$ |
+| $00$ | $I$ | $\|00\rangle$ |
+| $01$ | $X$ | $\|01_B\rangle$ |
+| $10$ | $Z$ | $\|10_B\rangle$ |
+| $11$ | $iY$ | $\|11_B\rangle$ |
 
 The key thing to notice is that the resulting state after applying $U \otimes I$
 is the representation of the classical bits in the bell basis.
