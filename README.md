@@ -23,12 +23,12 @@ The project makes use of Cabal as its build system.
 
 To build the library:
 ```
-    cabal test
+cabal test
 ```
 
 To run the test suite:
 ```
-    cabal test
+cabal test
 ```
 
 ## Documentation
@@ -37,10 +37,10 @@ API documentation is available through Haddock.
 
 To generate the documentation locally:
 ```
-    cabal haddock
+cabal haddock
 ```
 
 ## Future Features
 
-- Create examples for the API features.
 - Benchmark these examples against simulated qiskit circuits.
+- Create circuit diagrams from circuit representations
