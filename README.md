@@ -31,6 +31,12 @@ To run the test suite:
 cabal test
 ```
 
+To run the examples:
+```
+cabal run <example-name>
+```
+For specific information about the examples, see `examples/README.md`
+
 ## Documentation
 
 API documentation is available through Haddock.
@@ -43,4 +49,5 @@ cabal haddock
 ## Future Features
 
 - Benchmark these examples against simulated qiskit circuits.
-- Create circuit diagrams from circuit representations
+- Make improvements to the core mathematics library.
+- Create circuit diagrams from circuit representations.
